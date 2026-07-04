@@ -7,7 +7,7 @@ export const en = {
   nav: {
     home: "Home",
     causes: "Causes",
-    pricing: "Pricing",
+    about: "About",
     donors: "Donors",
     cheerWall: "Cheer Wall",
     posts: "Posts",
@@ -45,47 +45,18 @@ export const en = {
     ],
     readMore: "Read more",
   },
-  pricing: {
-    eyebrow: "Donation rewards",
-    title: "Give $5 or more and take advantage of our gifts",
-    description:
-      "Thank-you gifts and apparel start at $5. Pick a level below—or give any amount from $5 up and receive the reward for the tier you reach.",
-    minimum: "Rewards from $5 up",
-    giftLabel: "You receive",
-    popular: "Most popular",
-    donateCta: "Donate ${amount}",
-    note: "Donations under $5 are welcome but do not include a physical gift. Gifts and apparel are prepared after admin verification. Sizes and colors may vary while supplies last.",
-    tiers: [
-      {
-        badge: "Gift",
-        gift: "WMAD sticker pack",
-        description: "Three vinyl stickers with our logo and a message of hope for the kids we support.",
-      },
-      {
-        badge: "Gift",
-        gift: "WMAD enamel pin",
-        description: "A collectible WMAD pin you can wear on a bag, jacket, or lanyard to show your support.",
-      },
-      {
-        badge: "Gift",
-        gift: "Wristband + stickers",
-        description: "Silicone WMAD wristband paired with our sticker pack—wear your support every day.",
-      },
-      {
-        badge: "T-Shirt",
-        gift: "WMAD charity T-shirt",
-        description: "Soft cotton tee with the WMAD DONATE logo. Available in standard unisex sizes.",
-      },
-      {
-        badge: "T-Shirt",
-        gift: "Premium hoodie",
-        description: "Heavier-weight hoodie with embroidered WMAD mark—our thank-you for stepping up at $50.",
-      },
-      {
-        badge: "Gift box",
-        gift: "Full supporter bundle",
-        description: "T-shirt, hoodie, wristband, stickers, and a handwritten thank-you card in a gift box.",
-      },
+  aboutUs: {
+    eyebrow: "About us",
+    title: "We Work Together",
+    subtitle: "We listen. We advise.",
+    paragraph1:
+      "WMAD Alumni brings together graduates who want to make a real difference for children in need. We find members who are already giving back and amplify their impact through organized, transparent charity.",
+    paragraph2:
+      "Our work focuses on targeted support for children through verified donations from sponsors and members. We provide material, technical, and humanitarian assistance through charitable events and programs, while keeping every contribution visible to our community.",
+    stats: [
+      { label: "Donations" },
+      { label: "Donors" },
+      { label: "Members" },
     ],
   },
   donors: {
@@ -95,6 +66,12 @@ export const en = {
       "Approved members with at least one recorded donation. Thank you for making a difference.",
     empty: "No public donor profiles yet. Be the first —",
     registerLink: "register as a donor",
+  },
+  hopeBanner: {
+    ariaLabel: "We always see hope",
+    title: "WE ALWAYS SEE\nHOPE",
+    quote:
+      "To contribute to the wellbeing of disadvantaged children through transparent giving, community care, and support they can rely on.",
   },
   cheerWall: {
     eyebrow: "Cheer wall",

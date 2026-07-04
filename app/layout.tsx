@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Khmer, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Noto_Sans_Khmer, Permanent_Marker, Playfair_Display } from "next/font/google";
 import { AppProviders } from "@/components/app-providers";
 import "./globals.css";
 
@@ -15,6 +15,12 @@ const geistMono = Geist_Mono({
 
 const playfair = Playfair_Display({
   variable: "--font-display",
+  subsets: ["latin"],
+});
+
+const sectionTitle = Permanent_Marker({
+  variable: "--font-section-title",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -41,7 +47,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${notoSansKhmer.variable} h-full w-full max-w-full overflow-x-hidden antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${sectionTitle.variable} ${notoSansKhmer.variable} h-full w-full max-w-full overflow-x-hidden antialiased`}
     >
       <body
         suppressHydrationWarning

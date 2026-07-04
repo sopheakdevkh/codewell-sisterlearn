@@ -44,18 +44,18 @@ export function HomeHeader() {
           <Image
             src="/logo-mobile.png"
             alt=""
-            width={44}
-            height={44}
+            width={52}
+            height={52}
             priority
-            className="h-10 w-10 object-contain md:hidden"
+            className="h-12 w-12 object-contain md:hidden"
           />
           <Image
             src="/logo.png"
             alt="WMAD Alumni"
-            width={180}
-            height={48}
+            width={220}
+            height={58}
             priority
-            className="hidden h-10 w-auto max-w-[168px] object-contain md:block lg:max-w-[180px]"
+            className="hidden h-12 w-auto max-w-[200px] object-contain md:block lg:h-14 lg:max-w-[240px]"
           />
         </Link>
 
@@ -70,8 +70,8 @@ export function HomeHeader() {
           <a href="#causes" className={navLinkClass(scrolled)}>
             {t.nav.causes}
           </a>
-          <a href="#pricing" className={navLinkClass(scrolled)}>
-            {t.nav.pricing}
+          <a href="#about" className={navLinkClass(scrolled)}>
+            {t.nav.about}
           </a>
           <a href="#donors" className={navLinkClass(scrolled)}>
             {t.nav.donors}
@@ -82,9 +82,6 @@ export function HomeHeader() {
           <a href="#community-posts" className={navLinkClass(scrolled)}>
             {t.nav.posts}
           </a>
-          <Link href="/login" className={navLinkClass(scrolled)}>
-            {t.nav.login}
-          </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 md:gap-3">

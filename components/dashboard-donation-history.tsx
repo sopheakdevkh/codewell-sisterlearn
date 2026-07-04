@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DonationReceiptCard } from "@/components/donation-receipt-card";
 import { FlashBanner } from "@/components/flash-banner";
+import type { ActionFlashHandler } from "@/lib/action-flash";
+import { pushActionFlash } from "@/lib/action-flash";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
 
 type PaymentType = "CASH" | "BANK_TRANSFER" | "ABA" | "ACLEDA" | "WING" | "OTHER";
@@ -24,6 +26,7 @@ type DashboardDonationHistoryProps = {
   userName: string;
   userEmail: string;
   embedded?: boolean;
+  onActionFlash?: ActionFlashHandler;
 };
 
 type SheetState = { mode: "edit"; id: number } | { mode: "delete"; id: number } | null;
@@ -33,12 +36,19 @@ export function DashboardDonationHistory({
   userName,
   userEmail,
   embedded = false,
+  onActionFlash,
 }: DashboardDonationHistoryProps) {
   const router = useRouter();
   const [sheet, setSheet] = useState<SheetState>(null);
   const [sheetEntered, setSheetEntered] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [formError, setFormError] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  const flash = (variant: "success" | "error", text: string) => {
+    pushActionFlash(onActionFlash, variant, text, setMessage, setError);
+  };
 
   const [amount, setAmount] = useState("");
   const [paymentType, setPaymentType] = useState<PaymentType>("BANK_TRANSFER");
@@ -100,7 +110,9 @@ export function DashboardDonationHistory({
     setUploadingImage(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setFormError(data?.error ?? "Image upload failed.");
+      const errorText = data?.error ?? "Image upload failed.";
+      setFormError(errorText);
+      flash("error", errorText);
       return;
     }
     const data = await res.json();
@@ -112,7 +124,9 @@ export function DashboardDonationHistory({
     const editingId = sheet.id;
     setFormError("");
     if (!amount || !accountNumber.trim()) {
-      setFormError("Amount and account number are required.");
+      const errorText = "Amount and account number are required.";
+      setFormError(errorText);
+      flash("error", errorText);
       return;
     }
     setBusyId(editingId);
@@ -130,11 +144,14 @@ export function DashboardDonationHistory({
     setBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setFormError(data?.error ?? "Could not update donation.");
+      const errorText = data?.error ?? "Could not update donation.";
+      setFormError(errorText);
+      flash("error", errorText);
       return;
     }
     setSheetEntered(false);
     setSheet(null);
+    flash("success", "Donation updated.");
     router.refresh();
   };
 
@@ -147,11 +164,14 @@ export function DashboardDonationHistory({
     setBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setFormError(data?.error ?? "Could not delete donation.");
+      const errorText = data?.error ?? "Could not delete donation.";
+      setFormError(errorText);
+      flash("error", errorText);
       return;
     }
     setSheetEntered(false);
     setSheet(null);
+    flash("success", "Donation removed.");
     router.refresh();
   };
 
@@ -173,13 +193,21 @@ export function DashboardDonationHistory({
           You have {pendingDonations.length} donation request(s) waiting for admin approval.
         </div>
       ) : null}
-      {formError && !sheetOpen ? (
+      {!onActionFlash && (error || (formError && !sheetOpen)) ? (
         <FlashBanner
           variant="error"
-          onDismiss={() => setFormError("")}
+          onDismiss={() => {
+            setError("");
+            setFormError("");
+          }}
           className="mt-3 rounded-lg"
         >
-          {formError}
+          {error || formError}
+        </FlashBanner>
+      ) : null}
+      {!onActionFlash && message ? (
+        <FlashBanner variant="success" onDismiss={() => setMessage("")} className="mt-3 rounded-lg">
+          {message}
         </FlashBanner>
       ) : null}
       <div className="mt-4">

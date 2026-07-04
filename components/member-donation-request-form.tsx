@@ -2,10 +2,18 @@
 
 import { useState } from "react";
 import { FlashBanner } from "@/components/flash-banner";
+import type { ActionFlashHandler } from "@/lib/action-flash";
+import { pushActionFlash } from "@/lib/action-flash";
 
 type PaymentType = "CASH" | "BANK_TRANSFER" | "ABA" | "ACLEDA" | "WING" | "OTHER";
 
-export function MemberDonationRequestForm({ embedded = false }: { embedded?: boolean }) {
+export function MemberDonationRequestForm({
+  embedded = false,
+  onActionFlash,
+}: {
+  embedded?: boolean;
+  onActionFlash?: ActionFlashHandler;
+}) {
   const [amount, setAmount] = useState("");
   const [paymentType, setPaymentType] = useState<PaymentType>("BANK_TRANSFER");
   const [accountNumber, setAccountNumber] = useState("");
@@ -15,6 +23,10 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const flash = (variant: "success" | "error", text: string) => {
+    pushActionFlash(onActionFlash, variant, text, setMessage, setError);
+  };
 
   const handleProofUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     setError("");
@@ -33,13 +45,13 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
     setUploadingImage(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Image upload failed.");
+      flash("error", data?.error ?? "Image upload failed.");
       return;
     }
 
     const data = await res.json();
     setProofImageUrl(data.url);
-    setMessage("Proof image uploaded.");
+    flash("success", "Proof image uploaded.");
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -48,7 +60,7 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
     setMessage("");
 
     if (!amount || !accountNumber.trim()) {
-      setError("Please fill amount and account number.");
+      flash("error", "Please fill amount and account number.");
       return;
     }
 
@@ -68,7 +80,7 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Could not submit donation request.");
+      flash("error", data?.error ?? "Could not submit donation request.");
       return;
     }
 
@@ -77,7 +89,7 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
     setAccountNumber("");
     setProofImageUrl("");
     setNote("");
-    setMessage("Donation request sent. Waiting for admin approval.");
+    flash("success", "Donation request sent. Waiting for admin approval.");
     window.location.reload();
   };
 
@@ -93,7 +105,7 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
         <p className="mt-1 text-sm text-slate-500">
           Submit your donation and admin will approve it before it appears in your history.
         </p>
-        {message ? (
+        {!onActionFlash && message ? (
           <FlashBanner
             variant="success"
             onDismiss={() => setMessage("")}
@@ -102,7 +114,7 @@ export function MemberDonationRequestForm({ embedded = false }: { embedded?: boo
             {message}
           </FlashBanner>
         ) : null}
-        {error ? (
+        {!onActionFlash && error ? (
           <FlashBanner
             variant="error"
             onDismiss={() => setError("")}

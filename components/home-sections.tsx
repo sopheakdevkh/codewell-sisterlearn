@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { DonationPricingSection } from "@/components/donation-pricing-section";
+import { AboutUsSection, type AboutUsStats } from "@/components/about-us-section";
 import { DonorShowcaseSlider } from "@/components/donor-showcase-slider";
+import { HopeBannerSection } from "@/components/hope-banner-section";
 import { HomeCommunityPostsSection } from "@/components/home-community-posts-section";
+import { SectionTitle } from "@/components/section-title";
 import { useTranslation } from "@/components/language-provider";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import type { WarmWishItem } from "@/components/warm-wishes-grid";
 import { WarmWishesSlider } from "@/components/warm-wishes-slider";
+import { ACTIVITY_IMAGES } from "@/lib/home-images";
+import { homeCardClass, homeCardIconWrapClass, homeCardMediaClass } from "@/lib/home-card-styles";
 
 const CAUSE_ICONS = [
   "https://png.pngtree.com/png-clipart/20250801/original/pngtree-hands-holding-floating-hearts-vector-png-image_21457648.png",
@@ -15,25 +19,21 @@ const CAUSE_ICONS = [
   "https://cdn.sanity.io/images/g3jm82pm/production/8d7f85c20a75235e618b35f982f05f343f022363-550x550.png?w=1200&q=75&fit=clip&auto=format",
 ] as const;
 
-const ACTIVITY_IMAGES = [
-  "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80",
-] as const;
-
 type DonorMember = {
   id: number;
   name: string;
+  major: string | null;
   profileImage: string | null;
 };
 
 type HomeSectionsProps = {
+  aboutStats: AboutUsStats;
   donorMembers: DonorMember[];
   warmWishes: WarmWishItem[];
   communityPosts: CommunityPostItem[];
 };
 
-export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeSectionsProps) {
+export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPosts }: HomeSectionsProps) {
   const t = useTranslation();
 
   return (
@@ -43,18 +43,18 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-500">
             {t.causes.eyebrow}
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold text-slate-900 md:text-5xl">
+          <SectionTitle className="mt-3 text-3xl text-slate-900 md:text-5xl">
             {t.causes.title}
-          </h2>
+          </SectionTitle>
           <p className="mx-auto mt-3 max-w-2xl text-neutral-500">{t.causes.description}</p>
 
           <div className="mt-12 grid min-w-0 gap-6 md:grid-cols-3">
             {t.causes.cards.map((card, index) => (
               <article
                 key={card.title}
-                className="group min-w-0 rounded-bl-[2.75rem] rounded-tr-2xl border border-slate-100 bg-white p-8 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:bg-white hover:shadow-xl hover:shadow-slate-200/70"
+                className={`${homeCardClass} p-8 text-center`}
               >
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-bl-2xl rounded-tr-xl bg-emerald-100 p-2 transition duration-300 group-hover:scale-110 group-hover:bg-emerald-200">
+                <span className={`mx-auto h-12 w-12 p-2 transition duration-300 group-hover:scale-110 group-hover:bg-emerald-200 ${homeCardIconWrapClass}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={CAUSE_ICONS[index]}
@@ -78,7 +78,7 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
         </div>
       </section>
 
-      <DonationPricingSection />
+      <AboutUsSection stats={aboutStats} />
 
       <section
         id="donors"
@@ -89,9 +89,9 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
               {t.donors.eyebrow}
             </p>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold text-neutral-900 md:text-4xl">
+            <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
               {t.donors.title}
-            </h2>
+            </SectionTitle>
             <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.donors.description}</p>
           </div>
 
@@ -111,6 +111,8 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
         </div>
       </section>
 
+      <HopeBannerSection />
+
       <section
         id="cheer-wall"
         className="scroll-mt-24 w-full max-w-full overflow-x-hidden border-t border-emerald-100/80 bg-gradient-to-b from-emerald-50/40 via-white to-white px-4 py-16 md:px-6 md:py-20"
@@ -120,9 +122,9 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
               {t.cheerWall.eyebrow}
             </p>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold text-neutral-900 md:text-4xl">
+            <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
               {t.cheerWall.title}
-            </h2>
+            </SectionTitle>
             <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.cheerWall.description}</p>
           </div>
 
@@ -134,37 +136,42 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
 
       <HomeCommunityPostsSection posts={communityPosts} />
 
-      <section className="w-full max-w-full overflow-x-hidden border-t border-neutral-100 bg-white px-4 py-16 md:px-6 md:py-20">
+      <section
+        id="activity"
+        className="scroll-mt-24 w-full max-w-full overflow-x-hidden border-t border-neutral-100 bg-white px-4 py-16 md:px-6 md:py-20"
+      >
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-500">
               {t.activity.eyebrow}
             </p>
-            <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold text-slate-900 md:text-5xl">
+            <SectionTitle className="mt-3 text-3xl text-slate-900 md:text-5xl">
               {t.activity.title}
-            </h2>
+            </SectionTitle>
             <p className="mx-auto mt-3 max-w-2xl text-slate-500">{t.activity.description}</p>
           </div>
 
-          <div className="mt-12 grid min-w-0 gap-6 md:grid-cols-3">
+          <div className="mt-12 grid min-w-0 gap-8 md:grid-cols-3 md:gap-6 lg:gap-8">
             {t.activity.cards.map((activity, index) => (
               <article
                 key={activity.title}
-                className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className={`${homeCardClass} flex flex-col overflow-hidden text-left`}
               >
-                <div className="overflow-hidden rounded-bl-[4rem] rounded-tr-[1.25rem]">
+                <div className={`${homeCardMediaClass} m-4 mb-0 aspect-square sm:m-5 sm:mb-0`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={ACTIVITY_IMAGES[index]}
                     alt={activity.title}
-                    className="h-44 w-full object-cover transition duration-300 hover:scale-105"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div className="px-1 pb-2 pt-5">
-                  <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900">
+                <div className="p-5 pt-4 sm:p-6">
+                  <h3 className="font-[family-name:var(--font-display)] text-xl font-bold leading-snug text-slate-900 transition duration-300 group-hover:text-emerald-800 sm:text-2xl">
                     {activity.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-500">{activity.body}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-[15px]">
+                    {activity.body}
+                  </p>
                 </div>
               </article>
             ))}
@@ -175,9 +182,9 @@ export function HomeSections({ donorMembers, warmWishes, communityPosts }: HomeS
       <footer className="w-full max-w-full overflow-x-hidden border-t border-neutral-200 bg-emerald-700 px-4 py-12 text-white md:px-6">
         <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
           <div>
-            <p className="font-[family-name:var(--font-display)] text-2xl font-bold">
+            <SectionTitle as="p" className="text-2xl text-white">
               {t.footer.title}
-            </p>
+            </SectionTitle>
             <p className="mt-1 text-sm text-emerald-100">{t.footer.description}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">

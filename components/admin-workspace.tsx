@@ -19,8 +19,9 @@ import {
   adminTextareaClass,
 } from "@/components/admin/admin-ui";
 import { DonationReceiptCard } from "@/components/donation-receipt-card";
-import { FlashBanner } from "@/components/flash-banner";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
+import { buildAdminSearchResults } from "@/lib/admin-search";
+import type { ActionFlashHandler } from "@/lib/action-flash";
 import { CommunityPostsPanel } from "@/components/community-posts-panel";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import { DashboardProfileSection } from "@/components/dashboard-profile-section";
@@ -96,6 +97,9 @@ export function AdminWorkspace({
   communityPosts: initialCommunityPosts,
 }: AdminWorkspaceProps) {
   const [activePanel, setActivePanel] = useState<AdminPanel>("overview");
+  const [adminDisplayName, setAdminDisplayName] = useState(adminName);
+  const [adminDisplayProfileImage, setAdminDisplayProfileImage] = useState(adminProfileImage);
+  const [searchQuery, setSearchQuery] = useState("");
   const [donationCatalog, setDonationCatalog] = useState(initialAllDonations);
   const [members, setMembers] = useState(initialMemberManagementList);
 
@@ -120,6 +124,15 @@ export function AdminWorkspace({
   const [note, setNote] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const handleActionFlash: ActionFlashHandler = (variant, text) => {
+    if (variant === "success") {
+      setError("");
+      setMessage(text);
+      return;
+    }
+    setMessage("");
+    setError(text);
+  };
   const [approvingDonationId, setApprovingDonationId] = useState<number | null>(null);
   const [submittingDonation, setSubmittingDonation] = useState(false);
   const [memberBusyId, setMemberBusyId] = useState<number | null>(null);
@@ -138,6 +151,32 @@ export function AdminWorkspace({
   const [mgrNote, setMgrNote] = useState("");
   const [mgrStatus, setMgrStatus] = useState<"PENDING" | "APPROVED">("APPROVED");
   const [mgrUploadingImage, setMgrUploadingImage] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/users/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((user) => {
+        if (cancelled || !user) return;
+        if (typeof user.name === "string") {
+          setAdminDisplayName(user.name);
+        }
+        setAdminDisplayProfileImage(
+          typeof user.profileImage === "string" ? user.profileImage : null,
+        );
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const searchResults = useMemo(
+    () => buildAdminSearchResults(searchQuery, members, donationCatalog),
+    [searchQuery, members, donationCatalog],
+  );
 
   const donationMgmtSheetOpen = donationMgmtSheet !== null;
   const donationMgmtTarget =
@@ -200,7 +239,9 @@ export function AdminWorkspace({
     setMgrUploadingImage(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setDonationMgmtFormError(data?.error ?? "Image upload failed.");
+      const errorText = data?.error ?? "Image upload failed.";
+      setDonationMgmtFormError(errorText);
+      setError(errorText);
       return;
     }
     const data = await res.json();
@@ -212,7 +253,9 @@ export function AdminWorkspace({
     const editingId = donationMgmtSheet.id;
     setDonationMgmtFormError("");
     if (!mgrAmount || !mgrAccountNumber.trim()) {
-      setDonationMgmtFormError("Amount and account number are required.");
+      const errorText = "Amount and account number are required.";
+      setDonationMgmtFormError(errorText);
+      setError(errorText);
       return;
     }
     setDonationMgmtBusyId(editingId);
@@ -231,7 +274,9 @@ export function AdminWorkspace({
     setDonationMgmtBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setDonationMgmtFormError(data?.error ?? "Could not update donation.");
+      const errorText = data?.error ?? "Could not update donation.";
+      setDonationMgmtFormError(errorText);
+      setError(errorText);
       return;
     }
     const updated = await res.json();
@@ -277,7 +322,9 @@ export function AdminWorkspace({
     setDonationMgmtBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setDonationMgmtFormError(data?.error ?? "Could not delete donation.");
+      const errorText = data?.error ?? "Could not delete donation.";
+      setDonationMgmtFormError(errorText);
+      setError(errorText);
       return;
     }
     setDonationCatalog((prev) => prev.filter((d) => d.id !== donationId));
@@ -458,7 +505,9 @@ export function AdminWorkspace({
     setMemberBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setMemberDeleteFormError(data?.error ?? "Could not delete member.");
+      const errorText = data?.error ?? "Could not delete member.";
+      setMemberDeleteFormError(errorText);
+      setError(errorText);
       return;
     }
     setMembers((prev) => prev.filter((m) => m.id !== userId));
@@ -565,31 +614,21 @@ export function AdminWorkspace({
   return (
     <>
       <AdminLayout
-        adminName={adminName}
+        adminName={adminDisplayName}
+        adminProfileImage={adminDisplayProfileImage}
         activePanel={activePanel}
         onPanelChange={setActivePanel}
         pendingDonationCount={totals.pendingDonationCount}
         pendingMemberCount={pendingMemberCount}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        searchResults={searchResults}
+        onSearchResultSelect={(result) => setActivePanel(result.panel)}
+        actionMessage={message}
+        actionError={error}
+        onDismissActionMessage={() => setMessage("")}
+        onDismissActionError={() => setError("")}
       >
-        {message ? (
-          <FlashBanner
-            variant="success"
-            onDismiss={() => setMessage("")}
-            className="mb-4 rounded-2xl px-4 py-2"
-          >
-            {message}
-          </FlashBanner>
-        ) : null}
-        {error ? (
-          <FlashBanner
-            variant="error"
-            onDismiss={() => setError("")}
-            className="mb-4 rounded-2xl px-4 py-2"
-          >
-            {error}
-          </FlashBanner>
-        ) : null}
-
         <AdminPanelSection show={activePanel === "overview"}>
           <AdminOverview
             totals={totals}
@@ -1024,25 +1063,31 @@ export function AdminWorkspace({
                 initialPosts={initialCommunityPosts}
                 currentUser={{
                   id: adminId,
-                  name: adminName,
-                  profileImage: adminProfileImage,
+                  name: adminDisplayName,
+                  profileImage: adminDisplayProfileImage,
                   role: "ADMIN",
                 }}
                 embedded
                 title="Community posts"
                 description="Share announcements, event photos, and updates. Admins and approved members can post to the public feed."
+                onActionFlash={handleActionFlash}
               />
             </AdminPanelSection>
 
             <AdminPanelSection show={activePanel === "profile"}>
               <DashboardProfileSection
-                key={`${adminName}:${adminMajor ?? ""}:${adminProfileImage ?? ""}`}
-                initialName={adminName}
+                key={`${adminDisplayName}:${adminMajor ?? ""}:${adminDisplayProfileImage ?? ""}`}
+                initialName={adminDisplayName}
                 initialEmail={adminEmail}
                 initialMajor={adminMajor}
-                initialProfileImage={adminProfileImage}
+                initialProfileImage={adminDisplayProfileImage}
                 embedded
                 description="Update your display name, title, and photo for the admin console and community posts."
+                onProfileUpdated={(profile) => {
+                  setAdminDisplayName(profile.name);
+                  setAdminDisplayProfileImage(profile.profileImage);
+                }}
+                onActionFlash={handleActionFlash}
               />
             </AdminPanelSection>
 

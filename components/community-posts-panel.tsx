@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "
 import { CommunityPostCard } from "@/components/community-post-card";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import { FlashBanner } from "@/components/flash-banner";
+import type { ActionFlashHandler } from "@/lib/action-flash";
+import { pushActionFlash } from "@/lib/action-flash";
 
 const MAX_CONTENT = 2000;
 
@@ -20,6 +22,7 @@ type CommunityPostsPanelProps = {
   ownPostsOnly?: boolean;
   title?: string;
   description?: string;
+  onActionFlash?: ActionFlashHandler;
 };
 
 type PostSheetState = { mode: "edit"; id: number } | { mode: "delete"; id: number } | null;
@@ -31,6 +34,7 @@ export function CommunityPostsPanel({
   ownPostsOnly = false,
   title = "Community posts",
   description = "Share updates, photos, and news with members and visitors—like a community feed.",
+  onActionFlash,
 }: CommunityPostsPanelProps) {
   const router = useRouter();
 
@@ -76,6 +80,10 @@ export function CommunityPostsPanel({
     };
   }, [sheetOpen]);
 
+  const flash = (variant: "success" | "error", text: string) => {
+    pushActionFlash(onActionFlash, variant, text, setMessage, setError);
+  };
+
   const uploadImage = async (file: File) => {
     setUploading(true);
     setError("");
@@ -85,7 +93,7 @@ export function CommunityPostsPanel({
     setUploading(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Could not upload image.");
+      flash("error", data?.error ?? "Could not upload image.");
       return null;
     }
     const data = (await res.json()) as { url: string };
@@ -116,7 +124,7 @@ export function CommunityPostsPanel({
     const trimmed = content.trim();
     const photo = imageUrl.trim() || null;
     if (!trimmed && !photo) {
-      setError("Write something or add a photo before posting.");
+      flash("error", "Write something or add a photo before posting.");
       return;
     }
 
@@ -130,7 +138,7 @@ export function CommunityPostsPanel({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Could not publish post.");
+      flash("error", data?.error ?? "Could not publish post.");
       return;
     }
 
@@ -140,7 +148,7 @@ export function CommunityPostsPanel({
     }
     setContent("");
     setImageUrl("");
-    setMessage("Post published to the community feed and home page.");
+    flash("success", "Post published to the community feed and home page.");
     router.refresh();
   };
 
@@ -182,14 +190,16 @@ export function CommunityPostsPanel({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setSheetError(data?.error ?? "Could not update post.");
+      const errorText = data?.error ?? "Could not update post.";
+      setSheetError(errorText);
+      flash("error", errorText);
       return;
     }
 
     const updated = (await res.json()) as CommunityPostItem;
     setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
     setSheet(null);
-    setMessage("Post updated.");
+    flash("success", "Post updated.");
     router.refresh();
   };
 
@@ -202,13 +212,15 @@ export function CommunityPostsPanel({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setSheetError(data?.error ?? "Could not delete post.");
+      const errorText = data?.error ?? "Could not delete post.";
+      setSheetError(errorText);
+      flash("error", errorText);
       return;
     }
 
     setPosts((prev) => prev.filter((p) => p.id !== sheet.id));
     setSheet(null);
-    setMessage("Post removed.");
+    flash("success", "Post removed.");
     router.refresh();
   };
 
@@ -226,12 +238,12 @@ export function CommunityPostsPanel({
         <h2 className="mt-2 text-xl font-semibold text-slate-900">{title}</h2>
         <p className="mt-1 text-sm leading-relaxed text-slate-500">{description}</p>
 
-        {message ? (
+        {!onActionFlash && message ? (
           <FlashBanner variant="success" onDismiss={() => setMessage("")} className="mt-4 rounded-xl">
             {message}
           </FlashBanner>
         ) : null}
-        {error ? (
+        {!onActionFlash && error ? (
           <FlashBanner variant="error" onDismiss={() => setError("")} className="mt-4 rounded-xl">
             {error}
           </FlashBanner>
@@ -287,7 +299,7 @@ export function CommunityPostsPanel({
                 </div>
               ) : null}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600 transition hover:text-emerald-700">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-bl-xl rounded-tr-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
@@ -408,7 +420,7 @@ export function CommunityPostsPanel({
                       </button>
                     </div>
                   ) : (
-                    <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-emerald-700">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-bl-xl rounded-tr-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60">
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp,image/gif"

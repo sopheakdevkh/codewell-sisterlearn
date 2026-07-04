@@ -15,6 +15,7 @@ import { CommunityPostsPanel } from "@/components/community-posts-panel";
 import { MemberDonationRequestForm } from "@/components/member-donation-request-form";
 import type { WarmWishItem } from "@/components/warm-wishes-grid";
 import type { CommunityPostItem } from "@/components/community-posts-types";
+import type { ActionFlashHandler } from "@/lib/action-flash";
 
 type DashboardWorkspaceProps = {
   user: {
@@ -31,6 +32,17 @@ type DashboardWorkspaceProps = {
 
 export function DashboardWorkspace({ user, donations, warmWishes, communityPosts }: DashboardWorkspaceProps) {
   const [activePanel, setActivePanel] = useState<DashboardPanel>("overview");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const handleActionFlash: ActionFlashHandler = (variant, text) => {
+    if (variant === "success") {
+      setError("");
+      setMessage(text);
+      return;
+    }
+    setMessage("");
+    setError(text);
+  };
 
   const approvedDonations = useMemo(
     () => donations.filter((donation) => donation.status === "APPROVED"),
@@ -55,6 +67,10 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
       activePanel={activePanel}
       onPanelChange={setActivePanel}
       pendingDonationCount={pendingDonations.length}
+      actionMessage={message}
+      actionError={error}
+      onDismissActionMessage={() => setMessage("")}
+      onDismissActionError={() => setError("")}
     >
       <AdminPanelSection show={activePanel === "overview"}>
         <DashboardOverview
@@ -70,7 +86,7 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
       </AdminPanelSection>
 
       <AdminPanelSection show={activePanel === "donate"}>
-        <MemberDonationRequestForm embedded />
+        <MemberDonationRequestForm embedded onActionFlash={handleActionFlash} />
       </AdminPanelSection>
 
       <AdminPanelSection show={activePanel === "history"}>
@@ -79,6 +95,7 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
           userName={user.name}
           userEmail={user.email}
           embedded
+          onActionFlash={handleActionFlash}
         />
       </AdminPanelSection>
 
@@ -90,6 +107,7 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
           initialMajor={user.major}
           initialProfileImage={user.profileImage}
           embedded
+          onActionFlash={handleActionFlash}
         />
       </AdminPanelSection>
 
@@ -99,6 +117,7 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
           initialWishes={warmWishes}
           currentUserId={user.id}
           embedded
+          onActionFlash={handleActionFlash}
         />
       </AdminPanelSection>
 
@@ -116,6 +135,7 @@ export function DashboardWorkspace({ user, donations, warmWishes, communityPosts
           ownPostsOnly
           title="Share a post"
           description="Write updates with text and photos. Your posts appear on the public home page for everyone to see."
+          onActionFlash={handleActionFlash}
         />
       </AdminPanelSection>
     </DashboardLayout>

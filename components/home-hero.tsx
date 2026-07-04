@@ -3,25 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/components/language-provider";
-
-const HERO_SLIDES = [
-  {
-    src: "https://www.pse.ngo/sites/default/files/2024-09/132.jpeg",
-    alt: "Children smiling together",
-  },
-  {
-    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoukvschXLKZYba2JHSiWRteg3-88SAaBhYpF42-aJKg&s=10",
-    alt: "Children learning in a classroom",
-  },
-  {
-    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-Qbwy_wDhR6YA0wH7J8lpCOtKkiRGhbc5QXtQwXWn0J-ObbIYjkzwssM&s=10",
-    alt: "Volunteers supporting a community",
-  },
-  {
-    src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDKTWblnDY7Y22UwAoAYR45TOC7lCaVqQmOpfX4VOCBNzAUOeTPDeXhosZ&s=10",
-    alt: "Hands reaching out to help",
-  },
-] as const;
+import { SectionTitle } from "@/components/section-title";
+import { HERO_SLIDES } from "@/lib/home-images";
 
 const SLIDE_INTERVAL_MS = 4000;
 
@@ -84,9 +67,12 @@ export function HomeHero() {
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">
             {t.hero.eyebrow}
           </p>
-          <h1 className="mt-4 max-w-2xl font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.12] text-white md:text-5xl lg:text-6xl">
+          <SectionTitle
+            as="h1"
+            className="mt-4 max-w-2xl text-4xl leading-[1.12] text-white md:text-5xl lg:text-6xl"
+          >
             {t.hero.title}
-          </h1>
+          </SectionTitle>
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 md:text-base md:leading-8">
             {t.hero.description}
           </p>

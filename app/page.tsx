@@ -24,11 +24,29 @@ async function getWarmWishesForHome() {
   }));
 }
 
+async function getAboutUsStats() {
+  const [donationCount, donorCount, memberCount] = await Promise.all([
+    prisma.donation.count({ where: { status: "APPROVED" } }),
+    prisma.user.count({
+      where: {
+        role: "MEMBER",
+        status: "APPROVED",
+        donations: { some: { status: "APPROVED" } },
+      },
+    }),
+    prisma.user.count({
+      where: { role: "MEMBER", status: "APPROVED" },
+    }),
+  ]);
+
+  return { donationCount, donorCount, memberCount };
+}
+
 async function getDonorMembersForShowcase() {
   return prisma.$queryRaw<
-    Array<{ id: number; name: string; profileImage: string | null }>
+    Array<{ id: number; name: string; major: string | null; profileImage: string | null }>
   >(Prisma.sql`
-    SELECT u.id, u.name, u."profileImage"
+    SELECT u.id, u.name, u.major, u."profileImage"
     FROM "User" u
     WHERE u.role = 'MEMBER'
       AND u.status = 'APPROVED'
@@ -42,9 +60,12 @@ async function getDonorMembersForShowcase() {
 
 export default async function Home() {
   await connection();
-  const donorMembers = await getDonorMembersForShowcase();
-  const warmWishes = await getWarmWishesForHome();
-  const communityPostsRaw = await findCommunityPostsForFeed(48);
+  const [aboutStats, donorMembers, warmWishes, communityPostsRaw] = await Promise.all([
+    getAboutUsStats(),
+    getDonorMembersForShowcase(),
+    getWarmWishesForHome(),
+    findCommunityPostsForFeed(48),
+  ]);
   const communityPosts = communityPostsRaw.map(serializeCommunityPost);
 
   return (
@@ -52,6 +73,7 @@ export default async function Home() {
       <HomeHeader />
       <HomeHero />
       <HomeSections
+        aboutStats={aboutStats}
         donorMembers={donorMembers}
         warmWishes={warmWishes}
         communityPosts={communityPosts}

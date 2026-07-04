@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FlashBanner } from "@/components/flash-banner";
+import type { ActionFlashHandler } from "@/lib/action-flash";
+import { pushActionFlash } from "@/lib/action-flash";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
 import { WarmWishesGrid, type WarmWishItem } from "@/components/warm-wishes-grid";
 
@@ -14,6 +16,7 @@ type Props = {
   initialWishes: WarmWishItem[];
   currentUserId: number;
   embedded?: boolean;
+  onActionFlash?: ActionFlashHandler;
 };
 
 type WishSheetState = { mode: "edit"; id: number } | { mode: "delete"; id: number } | null;
@@ -22,6 +25,7 @@ export function DashboardWarmWishes({
   initialWishes,
   currentUserId,
   embedded = false,
+  onActionFlash,
 }: Props) {
   const router = useRouter();
   const [wishes, setWishes] = useState(() =>
@@ -36,6 +40,10 @@ export function DashboardWarmWishes({
   const [sheetBusyId, setSheetBusyId] = useState<number | null>(null);
   const [sheetFormError, setSheetFormError] = useState("");
   const [editText, setEditText] = useState("");
+
+  const flash = (variant: "success" | "error", text: string) => {
+    pushActionFlash(onActionFlash, variant, text, setMessage, setError);
+  };
 
   const ownWishes = wishes.filter((w) => w.user.id === currentUserId);
 
@@ -84,7 +92,7 @@ export function DashboardWarmWishes({
     setMessage("");
     const trimmed = text.trim();
     if (!trimmed) {
-      setError("Add a short message or tap an emoji to start.");
+      flash("error", "Add a short message or tap an emoji to start.");
       return;
     }
     setSubmitting(true);
@@ -96,7 +104,7 @@ export function DashboardWarmWishes({
     setSubmitting(false);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Could not post your note.");
+      flash("error", data?.error ?? "Could not post your note.");
       return;
     }
     const created = (await res.json()) as WarmWishItem;
@@ -104,7 +112,7 @@ export function DashboardWarmWishes({
       setWishes((prev) => [created, ...prev].slice(0, 48));
     }
     setText("");
-    setMessage("Your message is live on the home page cheer wall—thank you!");
+    flash("success", "Your message is live on the home page cheer wall—thank you!");
     router.refresh();
   };
 
@@ -126,7 +134,9 @@ export function DashboardWarmWishes({
     setSheetBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setSheetFormError(data?.error ?? "Could not update post.");
+      const errorText = data?.error ?? "Could not update post.";
+      setSheetFormError(errorText);
+      flash("error", errorText);
       return;
     }
     const updated = (await res.json()) as WarmWishItem;
@@ -134,7 +144,7 @@ export function DashboardWarmWishes({
     setSheetEntered(false);
     setSheet(null);
     setSheetFormError("");
-    setMessage("Post updated.");
+    flash("success", "Post updated.");
     router.refresh();
   };
 
@@ -147,14 +157,16 @@ export function DashboardWarmWishes({
     setSheetBusyId(null);
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setSheetFormError(data?.error ?? "Could not delete post.");
+      const errorText = data?.error ?? "Could not delete post.";
+      setSheetFormError(errorText);
+      flash("error", errorText);
       return;
     }
     setWishes((prev) => prev.filter((w) => w.id !== deleteId));
     setSheetEntered(false);
     setSheet(null);
     setSheetFormError("");
-    setMessage("Post deleted.");
+    flash("success", "Post deleted.");
     router.refresh();
   };
 
@@ -176,7 +188,7 @@ export function DashboardWarmWishes({
           community&apos;s heart.
         </p>
 
-        {message ? (
+        {!onActionFlash && message ? (
           <FlashBanner
             variant="success"
             onDismiss={() => setMessage("")}
@@ -185,7 +197,7 @@ export function DashboardWarmWishes({
             {message}
           </FlashBanner>
         ) : null}
-        {error ? (
+        {!onActionFlash && error ? (
           <FlashBanner variant="error" onDismiss={() => setError("")} className="mt-4 rounded-xl">
             {error}
           </FlashBanner>

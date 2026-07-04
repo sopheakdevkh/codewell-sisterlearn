@@ -8,6 +8,8 @@ import {
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
 import { FlashBanner } from "@/components/flash-banner";
+import type { ActionFlashHandler } from "@/lib/action-flash";
+import { pushActionFlash } from "@/lib/action-flash";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
 
 type Props = {
@@ -17,6 +19,12 @@ type Props = {
   initialProfileImage: string | null;
   embedded?: boolean;
   description?: string;
+  onProfileUpdated?: (profile: {
+    name: string;
+    major: string | null;
+    profileImage: string | null;
+  }) => void;
+  onActionFlash?: ActionFlashHandler;
 };
 
 function ProfileAvatar({
@@ -57,6 +65,8 @@ export function DashboardProfileSection({
   initialProfileImage,
   embedded = false,
   description = "Update how your name, major, and photo appear on donations and the cheer wall.",
+  onProfileUpdated,
+  onActionFlash,
 }: Props) {
   const router = useRouter();
   const [profileSheetOpen, setProfileSheetOpen] = useState(false);
@@ -69,6 +79,10 @@ export function DashboardProfileSection({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [uploadNotice, setUploadNotice] = useState("");
+
+  const flash = (variant: "success" | "error", text: string) => {
+    pushActionFlash(onActionFlash, variant, text, setMessage, setError);
+  };
 
   useEffect(() => {
     if (!profileSheetOpen) return;
@@ -116,7 +130,7 @@ export function DashboardProfileSection({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Upload failed.");
+      flash("error", data?.error ?? "Upload failed.");
       return;
     }
 
@@ -139,8 +153,16 @@ export function DashboardProfileSection({
       if (typeof updated?.name === "string") {
         setName(updated.name);
       }
+      if (updated?.profileImage !== undefined) {
+        setProfileImage(updated.profileImage ?? "");
+      }
+      onProfileUpdated?.({
+        name: updated.name ?? name.trim(),
+        major: updated.major ?? null,
+        profileImage: updated.profileImage ?? null,
+      });
       setUploadNotice("Photo uploaded and saved to your profile.");
-      setMessage("Profile photo updated.");
+      flash("success", "Profile photo updated.");
       router.refresh();
     }
   };
@@ -151,7 +173,7 @@ export function DashboardProfileSection({
     setMessage("");
     setUploadNotice("");
     if (!name.trim()) {
-      setError("Name is required.");
+      flash("error", "Name is required.");
       return;
     }
     setSaving(true);
@@ -170,7 +192,7 @@ export function DashboardProfileSection({
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Could not save profile.");
+      flash("error", data?.error ?? "Could not save profile.");
       return;
     }
 
@@ -178,7 +200,15 @@ export function DashboardProfileSection({
     if (typeof updated?.name === "string") {
       setName(updated.name);
     }
-    setMessage("Profile saved.");
+    if (updated?.profileImage !== undefined) {
+      setProfileImage(updated.profileImage ?? "");
+    }
+    onProfileUpdated?.({
+      name: updated.name ?? name.trim(),
+      major: updated.major ?? null,
+      profileImage: updated.profileImage ?? null,
+    });
+    flash("success", "Profile saved.");
     setProfileSheetOpen(false);
     router.refresh();
   };
@@ -311,12 +341,12 @@ export function DashboardProfileSection({
             <p className="mt-1 text-sm text-slate-500">{description}</p>
           </div>
 
-          {message ? (
+          {!onActionFlash && message ? (
             <FlashBanner variant="success" onDismiss={() => setMessage("")} className="mb-4 rounded-xl">
               {message}
             </FlashBanner>
           ) : null}
-          {error ? (
+          {!onActionFlash && error ? (
             <FlashBanner variant="error" onDismiss={() => setError("")} className="mb-4 rounded-xl">
               {error}
             </FlashBanner>

@@ -23,7 +23,7 @@ function chunk<T>(items: T[], size: number): T[][] {
 type SectionPageSliderProps<T> = {
   items: T[];
   itemsPerPage: number;
-  renderItem: (item: T) => ReactNode;
+  renderItem: (item: T, index: number, pageLength: number) => ReactNode;
   getItemKey: (item: T) => string | number;
   pageClassName?: string;
   autoIntervalMs?: number;
@@ -132,8 +132,8 @@ export function SectionPageSlider<T>({
               className={`w-full shrink-0 ${pageClassName}`}
               aria-hidden={pageIndex !== visiblePage}
             >
-              {page.map((item) => (
-                <li key={getItemKey(item)}>{renderItem(item)}</li>
+              {page.map((item, index) => (
+                <li key={getItemKey(item)}>{renderItem(item, index, page.length)}</li>
               ))}
             </ul>
           ))}

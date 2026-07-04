@@ -4,6 +4,12 @@ import {
   formatCommunityPostTime,
   type CommunityPostItem,
 } from "@/components/community-posts-types";
+import {
+  homeCardAvatarClass,
+  homeCardAvatarPlaceholderClass,
+  homeCardClass,
+  homeCardMediaClass,
+} from "@/lib/home-card-styles";
 
 type CommunityPostHomeCardProps = {
   post: CommunityPostItem;
@@ -43,7 +49,7 @@ export function CommunityPostHomeCard({ post }: CommunityPostHomeCardProps) {
   const { title, excerpt } = splitPostContent(post);
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-bl-[2rem] rounded-tr-2xl border border-slate-100 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-emerald-100 hover:shadow-md">
+    <article className={`${homeCardClass} flex h-full flex-col overflow-hidden`}>
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-sky-50">
         {post.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -59,10 +65,12 @@ export function CommunityPostHomeCard({ post }: CommunityPostHomeCardProps) {
               <img
                 src={post.user.profileImage}
                 alt=""
-                className="h-20 w-20 rounded-bl-2xl rounded-tr-xl border-4 border-white object-cover shadow-md ring-2 ring-emerald-100"
+                className={`h-20 w-20 border-4 border-white object-cover shadow-md ring-2 ring-emerald-100 ${homeCardMediaClass}`}
               />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-bl-2xl rounded-tr-xl border-4 border-white bg-gradient-to-br from-emerald-100 to-sky-100 text-3xl font-bold text-emerald-800 shadow-md ring-2 ring-emerald-100">
+              <div
+                className={`h-20 w-20 border-4 border-white text-3xl shadow-md ring-2 ring-emerald-100 ${homeCardAvatarPlaceholderClass} ${homeCardMediaClass}`}
+              >
                 {post.user.name.slice(0, 1).toUpperCase()}
               </div>
             )}
@@ -89,10 +97,12 @@ export function CommunityPostHomeCard({ post }: CommunityPostHomeCardProps) {
             <img
               src={post.user.profileImage}
               alt=""
-              className="h-9 w-9 shrink-0 rounded-full border border-slate-100 object-cover"
+              className={`h-9 w-9 shrink-0 border border-slate-100 object-cover ${homeCardAvatarClass}`}
             />
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-100 to-sky-100 text-xs font-bold text-emerald-800">
+            <div
+              className={`h-9 w-9 shrink-0 text-xs ${homeCardAvatarPlaceholderClass} ${homeCardAvatarClass}`}
+            >
               {post.user.name.slice(0, 1).toUpperCase()}
             </div>
           )}

@@ -4,10 +4,17 @@ import {
   SectionPageSlider,
   useResponsiveItemsPerPage,
 } from "@/components/section-page-slider";
+import { useTranslation } from "@/components/language-provider";
+import {
+  homeCardAvatarClass,
+  homeCardAvatarPlaceholderClass,
+  homeCardClass,
+} from "@/lib/home-card-styles";
 
 type DonorMember = {
   id: number;
   name: string;
+  major: string | null;
   profileImage: string | null;
 };
 
@@ -16,6 +23,7 @@ type DonorShowcaseSliderProps = {
 };
 
 export function DonorShowcaseSlider({ donors }: DonorShowcaseSliderProps) {
+  const t = useTranslation();
   const itemsPerPage = useResponsiveItemsPerPage(
     [
       { minWidth: 1024, count: 10 },
@@ -32,24 +40,33 @@ export function DonorShowcaseSlider({ donors }: DonorShowcaseSliderProps) {
       getItemKey={(donor) => donor.id}
       ariaLabel="Donor members"
       pageClassName="grid w-full grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 md:gap-6 lg:grid-cols-5"
-      renderItem={(donor) => (
-        <article className="flex flex-col items-center text-center">
-          <div className="flex aspect-[5/4] w-full items-center justify-center rounded-bl-[2rem] rounded-tr-xl border border-slate-100 bg-white p-3 shadow-sm transition duration-300 hover:border-emerald-100 hover:shadow-md sm:p-4">
-            {donor.profileImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={donor.profileImage}
-                alt=""
-                className="max-h-full max-w-full rounded-bl-[1.25rem] rounded-tr-lg object-contain"
-              />
-            ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-bl-[1.25rem] rounded-tr-lg bg-gradient-to-br from-emerald-100 to-sky-100 text-2xl font-bold text-emerald-800 sm:h-20 sm:w-20">
-                {donor.name.slice(0, 1).toUpperCase()}
-              </div>
-            )}
+      renderItem={(donor, _index, _pageLength) => (
+        <article className="flex w-full flex-col items-center text-center">
+          <div
+            className={`${homeCardClass} flex aspect-[5/4] w-full items-center justify-center p-3 sm:p-4`}
+          >
+            <div className={`relative h-16 w-16 shrink-0 sm:h-20 sm:w-20 ${homeCardAvatarClass}`}>
+              {donor.profileImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={donor.profileImage}
+                  alt=""
+                  className="h-full w-full object-cover object-center"
+                />
+              ) : (
+                <div
+                  className={`h-full w-full text-2xl ${homeCardAvatarPlaceholderClass}`}
+                >
+                  {donor.name.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+            </div>
           </div>
-          <p className="mt-3 line-clamp-2 text-xs font-semibold text-neutral-800">
+          <p className="mt-3 min-h-[2.5rem] w-full line-clamp-2 text-xs font-semibold text-neutral-800">
             {donor.name}
+          </p>
+          <p className="mt-0.5 w-full truncate text-[11px] text-neutral-400">
+            {donor.major?.trim() || t.warmWishes.member}
           </p>
         </article>
       )}

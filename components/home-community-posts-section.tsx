@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CommunityPostHomeCard } from "@/components/community-post-home-card";
 import type { CommunityPostItem } from "@/components/community-posts-types";
+import { SectionTitle } from "@/components/section-title";
 import { useTranslation } from "@/components/language-provider";
 
 type HomeCommunityPostsSectionProps = {
@@ -23,9 +24,9 @@ export function HomeCommunityPostsSection({ posts }: HomeCommunityPostsSectionPr
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
             {t.communityPosts.eyebrow}
           </p>
-          <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold text-neutral-900 md:text-4xl">
+          <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
             {t.communityPosts.title}
-          </h2>
+          </SectionTitle>
           <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.communityPosts.description}</p>
         </div>
 

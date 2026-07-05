@@ -10,6 +10,8 @@ import {
   adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
+import { TrackingBarChart } from "@/components/admin/admin-charts";
+import type { BarChartPoint } from "@/components/admin/admin-charts";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
 
 type DashboardOverviewProps = {
@@ -17,6 +19,9 @@ type DashboardOverviewProps = {
   donationCount: number;
   average: number;
   pendingCount: number;
+  monthlyAmountBars: BarChartPoint[];
+  paymentTypeBars: BarChartPoint[];
+  statusCountBars: BarChartPoint[];
   trendData: Array<{ id: number; amount: number }>;
   trendMax: number;
   recentDonations: DashboardDonationItem[];
@@ -28,6 +33,9 @@ export function DashboardOverview({
   donationCount,
   average,
   pendingCount,
+  monthlyAmountBars,
+  paymentTypeBars,
+  statusCountBars,
   trendData,
   trendMax,
   recentDonations,
@@ -62,11 +70,31 @@ export function DashboardOverview({
         />
       </section>
 
+      <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <TrackingBarChart
+          title="Monthly Giving ($)"
+          unit="$"
+          data={monthlyAmountBars}
+          emptyMessage="No approved giving by month yet."
+        />
+        <TrackingBarChart
+          title="Giving by Payment Method ($)"
+          unit="$"
+          data={paymentTypeBars}
+          emptyMessage="No payment method data yet."
+        />
+        <TrackingBarChart
+          title="Your Donation Status (count)"
+          data={statusCountBars}
+          emptyMessage="No donation records yet."
+        />
+      </section>
+
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <AdminCard padding="lg">
           <AdminSectionHeader
-            title="Your Giving Trend"
-            description="Amounts from your latest approved donations"
+            title="Recent Gift Amounts"
+            description="Your latest approved donation amounts"
           />
           <div className="flex h-44 items-end gap-2 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-4">
             {trendData.length === 0 ? (

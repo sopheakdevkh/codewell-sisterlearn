@@ -26,3 +26,8 @@ export const ACTIVITY_IMAGES = [
 export const ABOUT_US_IMAGE = HERO_SLIDES[0];
 
 export const HOPE_BANNER_IMAGE = HERO_SLIDES[0];
+
+export const AUTH_PAGE_BACKGROUND = {
+  src: ACTIVITY_IMAGES[1],
+  alt: "Students learning together in a classroom",
+} as const;

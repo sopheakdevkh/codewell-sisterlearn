@@ -1,3 +1,5 @@
+import type { SiteContentAdminPanel } from "@/lib/site-content";
+
 export type AdminPanel =
   | "overview"
   | "pendingDonations"
@@ -7,4 +9,7 @@ export type AdminPanel =
   | "profile"
   | "recent"
   | "monthly"
-  | "communityPosts";
+  | "communityPosts"
+  | "teamManagement"
+  | "memberMessaging"
+  | SiteContentAdminPanel;

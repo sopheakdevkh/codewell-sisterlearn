@@ -1,5 +1,6 @@
 import { getTokenFromCookieHeader, verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendDonationApprovedNotification } from "@/lib/system-notifications";
 
 export async function POST(req: Request) {
   const token = getTokenFromCookieHeader(req.headers.get("cookie"));
@@ -74,6 +75,12 @@ export async function POST(req: Request) {
       note: typeof note === "string" ? note : null,
     },
   });
+
+  try {
+    await sendDonationApprovedNotification(userId, payload.id, amount);
+  } catch {
+    // donation succeeds even if notification insert fails
+  }
 
   return Response.json(donation);
 }

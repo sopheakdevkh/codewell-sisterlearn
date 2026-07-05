@@ -20,6 +20,8 @@ model User {
   donations    Donation[]
   warmWishes   WarmWish[]
   communityPosts CommunityPost[]
+  notifications UserNotification[] @relation("UserNotifications")
+  sentNotifications UserNotification[] @relation("SentNotifications")
 }
 
 model WarmWish {
@@ -63,6 +65,54 @@ model CommunityPost {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([createdAt])
+}
+
+model SiteContent {
+  id        Int      @id @default(autoincrement())
+  locale    String   @unique
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model TeamMember {
+  id          Int      @id @default(autoincrement())
+  nameEn      String
+  nameKm      String
+  roleEn      String
+  roleKm      String
+  headlineEn  String   @default("")
+  headlineKm  String   @default("")
+  badgeEn     String   @default("")
+  badgeKm     String   @default("")
+  statusEn    String   @default("WMAD")
+  statusKm    String   @default("WMAD")
+  imageSrc    String
+  imageAlt    String   @default("")
+  accent      String   @default("emerald")
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@index([isPublished])
+}
+
+model UserNotification {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  title       String
+  body        String
+  kind        String    @default("news")
+  readAt      DateTime?
+  createdById Int
+  createdAt   DateTime  @default(now())
+  user        User      @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation("SentNotifications", fields: [createdById], references: [id])
+
+  @@index([userId, readAt])
+  @@index([createdById])
   @@index([createdAt])
 }
 

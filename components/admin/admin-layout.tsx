@@ -15,12 +15,22 @@ import {
   IconPost,
   IconRefresh,
   IconSearch,
+  IconSiteAbout,
+  IconSiteActivity,
+  IconSiteCauses,
+  IconSiteCheer,
+  IconSiteDonors,
+  IconSiteFooter,
+  IconSiteHero,
+  IconSiteHope,
+  IconSiteOurTeam,
   IconTable,
   IconUsers,
 } from "@/components/admin/admin-icons";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 import { FlashBanner } from "@/components/flash-banner";
 import type { AdminSearchResult } from "@/lib/admin-search";
+import { SITE_CONTENT_SECTIONS, type SiteContentSectionId } from "@/lib/site-content";
 
 type NavItem = {
   id: AdminPanel;
@@ -62,6 +72,38 @@ const COMMUNITY_ITEMS: NavItem[] = [
     id: "communityPosts",
     label: "Posts",
     icon: <IconPost className="h-[18px] w-[18px]" />,
+  },
+  {
+    id: "memberMessaging",
+    label: "Messages",
+    icon: <IconBell className="h-[18px] w-[18px]" />,
+  },
+];
+
+const SITE_CONTENT_ICONS: Record<SiteContentSectionId, ReactNode> = {
+  hero: <IconSiteHero className="h-[18px] w-[18px]" />,
+  causes: <IconSiteCauses className="h-[18px] w-[18px]" />,
+  aboutUs: <IconSiteAbout className="h-[18px] w-[18px]" />,
+  donors: <IconSiteDonors className="h-[18px] w-[18px]" />,
+  hopeBanner: <IconSiteHope className="h-[18px] w-[18px]" />,
+  ourTeam: <IconSiteOurTeam className="h-[18px] w-[18px]" />,
+  cheerWall: <IconSiteCheer className="h-[18px] w-[18px]" />,
+  communityPosts: <IconPost className="h-[18px] w-[18px]" />,
+  activity: <IconSiteActivity className="h-[18px] w-[18px]" />,
+  footer: <IconSiteFooter className="h-[18px] w-[18px]" />,
+};
+
+const WEBSITE_ITEMS: NavItem[] = SITE_CONTENT_SECTIONS.map((section) => ({
+  id: section.panel,
+  label: section.label,
+  icon: SITE_CONTENT_ICONS[section.id],
+}));
+
+const TEAM_ITEMS: NavItem[] = [
+  {
+    id: "teamManagement",
+    label: "Members",
+    icon: <IconUsers className="h-[18px] w-[18px]" />,
   },
 ];
 
@@ -158,6 +200,22 @@ export function AdminLayout({
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [activePanel]);
+
+  useEffect(() => {
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyBackground = document.body.style.backgroundColor;
+
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    document.body.style.backgroundColor = "#f4f6f8";
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.backgroundColor = prevBodyBackground;
+    };
+  }, []);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -264,6 +322,46 @@ export function AdminLayout({
             ))}
           </nav>
         </div>
+
+        <div>
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
+            Website
+          </p>
+          <nav className="space-y-1">
+            {WEBSITE_ITEMS.map((item) => (
+              <NavButton
+                key={item.id}
+                item={item}
+                active={activePanel === item.id}
+                badge={0}
+                onClick={() => {
+                  onPanelChange(item.id);
+                  setMobileOpen(false);
+                }}
+              />
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
+            Team
+          </p>
+          <nav className="space-y-1">
+            {TEAM_ITEMS.map((item) => (
+              <NavButton
+                key={item.id}
+                item={item}
+                active={activePanel === item.id}
+                badge={0}
+                onClick={() => {
+                  onPanelChange(item.id);
+                  setMobileOpen(false);
+                }}
+              />
+            ))}
+          </nav>
+        </div>
         </div>
       </div>
 
@@ -283,18 +381,18 @@ export function AdminLayout({
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f4f6f8]">
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-[#f4f6f8]">
       {mobileOpen ? (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/10 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Close menu"
         />
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[260px] shrink-0 flex-col overflow-hidden border-r border-emerald-900/50 bg-gradient-to-b from-emerald-800 to-emerald-900 px-4 py-5 shadow-xl transition-transform duration-300 lg:static lg:z-auto lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-full w-[260px] shrink-0 flex-col overflow-hidden border-r border-emerald-900/50 bg-gradient-to-b from-emerald-800 to-emerald-900 px-4 py-5 shadow-xl transition-transform duration-300 lg:static lg:z-auto lg:h-full lg:translate-x-0 lg:shadow-none ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -446,7 +544,7 @@ export function AdminLayout({
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#f4f6f8] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           {children}
         </main>

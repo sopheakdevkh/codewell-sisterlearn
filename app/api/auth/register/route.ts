@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { signToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendWelcomeNotification } from "@/lib/system-notifications";
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -48,6 +49,12 @@ export async function POST(req: Request) {
       status: true,
     },
   });
+
+  try {
+    await sendWelcomeNotification(user.id, user.name);
+  } catch {
+    // registration succeeds even if notification insert fails
+  }
 
   const token = signToken({
     id: user.id,

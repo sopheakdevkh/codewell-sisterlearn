@@ -3,9 +3,13 @@ import { Prisma } from "@prisma/client";
 import { HomeHeader } from "@/components/home-header";
 import { HomeHero } from "@/components/home-hero";
 import { HomeSections } from "@/components/home-sections";
+import { PublicSiteFontScope } from "@/components/public-site-font-scope";
+import { SiteContentProvider } from "@/components/site-content-provider";
 import { prisma } from "@/lib/prisma";
 import { findWarmWishesForFeed } from "@/lib/warm-wishes-db";
 import { findCommunityPostsForFeed, serializeCommunityPost } from "@/lib/community-posts-db";
+import { getAllSiteContent } from "@/lib/site-content-db";
+import { findPublishedTeamMembers } from "@/lib/team-members-db";
 
 export const dynamic = "force-dynamic";
 
@@ -60,24 +64,31 @@ async function getDonorMembersForShowcase() {
 
 export default async function Home() {
   await connection();
-  const [aboutStats, donorMembers, warmWishes, communityPostsRaw] = await Promise.all([
+  const [aboutStats, donorMembers, warmWishes, communityPostsRaw, siteContent, teamMembers] =
+    await Promise.all([
     getAboutUsStats(),
     getDonorMembersForShowcase(),
     getWarmWishesForHome(),
     findCommunityPostsForFeed(48),
+    getAllSiteContent(),
+    findPublishedTeamMembers(),
   ]);
   const communityPosts = communityPostsRaw.map(serializeCommunityPost);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white text-neutral-800">
-      <HomeHeader />
-      <HomeHero />
-      <HomeSections
-        aboutStats={aboutStats}
-        donorMembers={donorMembers}
+    <SiteContentProvider initialContent={siteContent}>
+      <PublicSiteFontScope />
+      <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white text-neutral-800">
+        <HomeHeader />
+        <HomeHero />
+        <HomeSections
+          aboutStats={aboutStats}
+          donorMembers={donorMembers}
         warmWishes={warmWishes}
         communityPosts={communityPosts}
+        teamMembers={teamMembers}
       />
-    </div>
+      </div>
+    </SiteContentProvider>
   );
 }

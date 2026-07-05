@@ -4,13 +4,15 @@ import Link from "next/link";
 import { AboutUsSection, type AboutUsStats } from "@/components/about-us-section";
 import { DonorShowcaseSlider } from "@/components/donor-showcase-slider";
 import { HopeBannerSection } from "@/components/hope-banner-section";
+import { OurTeamSection } from "@/components/our-team-section";
 import { HomeCommunityPostsSection } from "@/components/home-community-posts-section";
 import { SectionTitle } from "@/components/section-title";
 import { useTranslation } from "@/components/language-provider";
+import { useSiteContent } from "@/components/site-content-provider";
 import type { CommunityPostItem } from "@/components/community-posts-types";
+import type { TeamMemberItem } from "@/lib/team-members";
 import type { WarmWishItem } from "@/components/warm-wishes-grid";
 import { WarmWishesSlider } from "@/components/warm-wishes-slider";
-import { ACTIVITY_IMAGES } from "@/lib/home-images";
 import { homeCardClass, homeCardIconWrapClass, homeCardMediaClass } from "@/lib/home-card-styles";
 
 const CAUSE_ICONS = [
@@ -31,25 +33,27 @@ type HomeSectionsProps = {
   donorMembers: DonorMember[];
   warmWishes: WarmWishItem[];
   communityPosts: CommunityPostItem[];
+  teamMembers: TeamMemberItem[];
 };
 
-export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPosts }: HomeSectionsProps) {
+export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPosts, teamMembers }: HomeSectionsProps) {
   const t = useTranslation();
+  const { content } = useSiteContent();
 
   return (
     <div className="w-full min-w-0 max-w-full overflow-x-hidden">
       <section id="causes" className="scroll-mt-24 w-full max-w-full overflow-x-hidden bg-white px-4 py-16 md:px-6 md:py-20">
         <div className="mx-auto w-full min-w-0 max-w-6xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-500">
-            {t.causes.eyebrow}
+            {content.causes.eyebrow}
           </p>
           <SectionTitle className="mt-3 text-3xl text-slate-900 md:text-5xl">
-            {t.causes.title}
+            {content.causes.title}
           </SectionTitle>
-          <p className="mx-auto mt-3 max-w-2xl text-neutral-500">{t.causes.description}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-neutral-500">{content.causes.description}</p>
 
           <div className="mt-12 grid min-w-0 gap-6 md:grid-cols-3">
-            {t.causes.cards.map((card, index) => (
+            {content.causes.cards.map((card, index) => (
               <article
                 key={card.title}
                 className={`${homeCardClass} p-8 text-center`}
@@ -87,19 +91,19 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
-              {t.donors.eyebrow}
+              {content.donors.eyebrow}
             </p>
             <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
-              {t.donors.title}
+              {content.donors.title}
             </SectionTitle>
-            <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.donors.description}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{content.donors.description}</p>
           </div>
 
           {donorMembers.length === 0 ? (
             <p className="mt-12 text-center text-sm text-neutral-500">
-              {t.donors.empty}{" "}
+              {content.donors.empty}{" "}
               <Link href="/register" className="font-semibold text-emerald-700 underline">
-                {t.donors.registerLink}
+                {content.donors.registerLink}
               </Link>
               .
             </p>
@@ -113,6 +117,8 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
 
       <HopeBannerSection />
 
+      <OurTeamSection members={teamMembers} />
+
       <section
         id="cheer-wall"
         className="scroll-mt-24 w-full max-w-full overflow-x-hidden border-t border-emerald-100/80 bg-gradient-to-b from-emerald-50/40 via-white to-white px-4 py-16 md:px-6 md:py-20"
@@ -120,16 +126,16 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
-              {t.cheerWall.eyebrow}
+              {content.cheerWall.eyebrow}
             </p>
             <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
-              {t.cheerWall.title}
+              {content.cheerWall.title}
             </SectionTitle>
-            <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.cheerWall.description}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{content.cheerWall.description}</p>
           </div>
 
           <div className="mt-12 w-full min-w-0">
-            <WarmWishesSlider wishes={warmWishes} emptyHint={t.cheerWall.empty} />
+            <WarmWishesSlider wishes={warmWishes} emptyHint={content.cheerWall.empty} />
           </div>
         </div>
       </section>
@@ -143,16 +149,16 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
         <div className="mx-auto w-full min-w-0 max-w-6xl">
           <div className="text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-500">
-              {t.activity.eyebrow}
+              {content.activity.eyebrow}
             </p>
             <SectionTitle className="mt-3 text-3xl text-slate-900 md:text-5xl">
-              {t.activity.title}
+              {content.activity.title}
             </SectionTitle>
-            <p className="mx-auto mt-3 max-w-2xl text-slate-500">{t.activity.description}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-slate-500">{content.activity.description}</p>
           </div>
 
           <div className="mt-12 grid min-w-0 gap-8 md:grid-cols-3 md:gap-6 lg:gap-8">
-            {t.activity.cards.map((activity, index) => (
+            {content.activity.cards.map((activity) => (
               <article
                 key={activity.title}
                 className={`${homeCardClass} flex flex-col overflow-hidden text-left`}
@@ -160,7 +166,7 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
                 <div className={`${homeCardMediaClass} m-4 mb-0 aspect-square sm:m-5 sm:mb-0`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={ACTIVITY_IMAGES[index]}
+                    src={activity.imageSrc}
                     alt={activity.title}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
@@ -183,22 +189,22 @@ export function HomeSections({ aboutStats, donorMembers, warmWishes, communityPo
         <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
           <div>
             <SectionTitle as="p" className="text-2xl text-white">
-              {t.footer.title}
+              {content.footer.title}
             </SectionTitle>
-            <p className="mt-1 text-sm text-emerald-100">{t.footer.description}</p>
+            <p className="mt-1 text-sm text-emerald-100">{content.footer.description}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/register"
               className="rounded-bl-xl rounded-tr-lg bg-white px-6 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
             >
-              {t.footer.register}
+              {content.footer.register}
             </Link>
             <Link
               href="/login"
               className="rounded-bl-xl rounded-tr-lg border-2 border-white/80 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
             >
-              {t.footer.login}
+              {content.footer.login}
             </Link>
           </div>
         </div>

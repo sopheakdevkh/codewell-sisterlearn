@@ -4,14 +4,15 @@ import Link from "next/link";
 import { CommunityPostHomeCard } from "@/components/community-post-home-card";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import { SectionTitle } from "@/components/section-title";
-import { useTranslation } from "@/components/language-provider";
+import { useSiteContent } from "@/components/site-content-provider";
 
 type HomeCommunityPostsSectionProps = {
   posts: CommunityPostItem[];
 };
 
 export function HomeCommunityPostsSection({ posts }: HomeCommunityPostsSectionProps) {
-  const t = useTranslation();
+  const { content } = useSiteContent();
+  const { communityPosts } = content;
   const visible = posts.slice(0, 9);
 
   return (
@@ -22,16 +23,16 @@ export function HomeCommunityPostsSection({ posts }: HomeCommunityPostsSectionPr
       <div className="mx-auto w-full min-w-0 max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-600">
-            {t.communityPosts.eyebrow}
+            {communityPosts.eyebrow}
           </p>
           <SectionTitle className="mt-3 text-3xl text-neutral-900 md:text-4xl">
-            {t.communityPosts.title}
+            {communityPosts.title}
           </SectionTitle>
-          <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{t.communityPosts.description}</p>
+          <p className="mx-auto mt-3 max-w-2xl text-neutral-600">{communityPosts.description}</p>
         </div>
 
         {visible.length === 0 ? (
-          <p className="mt-12 text-center text-sm text-neutral-500">{t.communityPosts.empty}</p>
+          <p className="mt-12 text-center text-sm text-neutral-500">{communityPosts.empty}</p>
         ) : (
           <ul className="mt-12 grid min-w-0 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((post) => (
@@ -43,9 +44,9 @@ export function HomeCommunityPostsSection({ posts }: HomeCommunityPostsSectionPr
         )}
 
         <p className="mt-8 text-center text-sm text-neutral-500">
-          {t.communityPosts.cta}{" "}
+          {communityPosts.cta}{" "}
           <Link href="/login" className="font-semibold text-emerald-700 underline hover:text-emerald-800">
-            {t.communityPosts.loginLink}
+            {communityPosts.loginLink}
           </Link>
           .
         </p>

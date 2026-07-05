@@ -4,18 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  IconBell,
   IconHome,
   IconLogout,
   IconMenu,
   IconPlus,
   IconPost,
   IconRefresh,
+  IconSearch,
   IconTable,
   IconUsers,
 } from "@/components/admin/admin-icons";
 import { LogoutButton } from "@/components/logout-button";
 import { FlashBanner } from "@/components/flash-banner";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
+import type { DashboardNotification } from "@/lib/dashboard-notifications";
+import type { DashboardSearchResult } from "@/lib/dashboard-search";
 
 type NavItem = {
   id: DashboardPanel;
@@ -48,12 +52,54 @@ type DashboardLayoutProps = {
   activePanel: DashboardPanel;
   onPanelChange: (panel: DashboardPanel) => void;
   pendingDonationCount: number;
+  searchQuery: string;
+  onSearchQueryChange: (query: string) => void;
+  searchResults: DashboardSearchResult[];
+  onSearchResultSelect: (result: DashboardSearchResult) => void;
+  notifications: DashboardNotification[];
+  unreadNotificationCount: number;
+  onNotificationsOpened: () => void;
+  onNotificationSelect: (notification: DashboardNotification) => void;
+  onNotificationToggleRead?: (notification: DashboardNotification) => void;
   actionMessage?: string;
   actionError?: string;
   onDismissActionMessage?: () => void;
   onDismissActionError?: () => void;
   children: ReactNode;
 };
+
+function NotificationAvatar({
+  name,
+  profileImage,
+}: {
+  name: string;
+  profileImage: string | null;
+}) {
+  if (profileImage) {
+    return (
+      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-slate-200 bg-slate-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={profileImage} alt="" className="h-full w-full object-cover" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-100 text-sm font-bold text-emerald-800">
+      {name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
+function formatNotificationTime(value?: string) {
+  if (!value) return null;
+  return new Date(value).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
 function NavButton({
   item,
@@ -106,6 +152,15 @@ export function DashboardLayout({
   activePanel,
   onPanelChange,
   pendingDonationCount,
+  searchQuery,
+  onSearchQueryChange,
+  searchResults,
+  onSearchResultSelect,
+  notifications,
+  unreadNotificationCount,
+  onNotificationsOpened,
+  onNotificationSelect,
+  onNotificationToggleRead,
   actionMessage = "",
   actionError = "",
   onDismissActionMessage,
@@ -113,11 +168,44 @@ export function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [activePanel]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchInputRef.current?.focus();
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen && !notificationsOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        setNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [searchOpen, notificationsOpen]);
+
+  useEffect(() => {
+    if (!searchOpen && !notificationsOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [searchOpen, notificationsOpen]);
 
   const badges = { pending: pendingDonationCount };
 
@@ -201,7 +289,7 @@ export function DashboardLayout({
       {mobileOpen ? (
         <button
           type="button"
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/10 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Close menu"
         />
@@ -216,55 +304,93 @@ export function DashboardLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="z-30 shrink-0 border-b border-slate-200/80 bg-white px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-start gap-3">
+        <header className="z-30 shrink-0 border-b border-slate-200/80 bg-white px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
+          <div className="flex items-center justify-between gap-2 sm:items-start sm:gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:items-start sm:gap-3">
               <button
                 type="button"
-                className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
               >
                 <IconMenu />
               </button>
               <div className="min-w-0">
-                <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900 sm:text-3xl">
+                <h1 className="truncate font-[family-name:var(--font-display)] text-xl font-bold text-slate-900 sm:text-2xl lg:text-3xl">
                   Hello, {userName.split(" ")[0]}
                 </h1>
-                <p className="mt-1 truncate text-sm text-slate-500">{userEmail}</p>
+                <p className="mt-0.5 hidden truncate text-sm text-slate-500 sm:mt-1 sm:block">
+                  {userEmail}
+                </p>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              {pendingDonationCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={() => onPanelChange("history")}
-                  className="hidden rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 sm:inline-flex"
-                >
-                  {pendingDonationCount} pending
-                </button>
-              ) : null}
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+              <button
+                type="button"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:text-emerald-700 sm:h-10 sm:w-10"
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  setSearchOpen((open) => !open);
+                }}
+              >
+                <IconSearch className="h-[18px] w-[18px]" />
+              </button>
+
+              <button
+                type="button"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:text-emerald-700 sm:h-10 sm:w-10"
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                onClick={() => {
+                  setSearchOpen(false);
+                  const willOpen = !notificationsOpen;
+                  setNotificationsOpen(willOpen);
+                  if (willOpen) {
+                    onNotificationsOpened();
+                  }
+                }}
+              >
+                <IconBell className="h-[18px] w-[18px]" />
+                {unreadNotificationCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                    {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                  </span>
+                ) : notifications.length > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-slate-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+                    {notifications.length > 99 ? "99+" : notifications.length}
+                  </span>
+                ) : null}
+              </button>
+
               <button
                 type="button"
                 onClick={() => onPanelChange("donate")}
-                className="hidden items-center gap-1.5 rounded-bl-xl rounded-tr-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 sm:inline-flex"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-bl-xl rounded-tr-lg bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 sm:h-10 sm:w-auto sm:gap-1.5 sm:px-3"
+                aria-label="Donate"
               >
                 <IconPlus className="h-4 w-4" />
-                Donate
+                <span className="hidden sm:inline text-xs font-semibold">Donate</span>
               </button>
-              {profileImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profileImage}
-                  alt=""
-                  className="h-10 w-10 rounded-full border border-slate-200 object-cover ring-2 ring-emerald-100"
-                />
-              ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-md shadow-emerald-500/30">
-                  {userName.slice(0, 1).toUpperCase()}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => onPanelChange("profile")}
+                className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-gradient-to-br from-emerald-500 to-emerald-600 text-sm font-bold text-white shadow-md shadow-emerald-500/30 transition hover:ring-2 hover:ring-emerald-200 sm:h-10 sm:w-10"
+                aria-label="My profile"
+              >
+                {profileImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profileImage}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  userName.slice(0, 1).toUpperCase()
+                )}
+              </button>
             </div>
           </div>
         </header>
@@ -301,6 +427,212 @@ export function DashboardLayout({
           {children}
         </main>
       </div>
+
+      {searchOpen ? (
+        <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">
+          <button
+            type="button"
+            className="absolute inset-0 bg-slate-900/10"
+            aria-label="Close search"
+            onClick={() => setSearchOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dashboard-search-title"
+            className="relative z-10 flex max-h-[min(85dvh,32rem)] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[28rem] sm:w-[22rem] sm:rounded-2xl"
+          >
+            <div className="mx-auto mb-3 mt-3 h-1 w-10 shrink-0 rounded-full bg-slate-200 sm:hidden" />
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+              <h2 id="dashboard-search-title" className="text-base font-semibold text-slate-900">
+                Search
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              >
+                Close
+              </button>
+            </div>
+            <div className="px-4 pb-4">
+            <label className="sr-only" htmlFor="dashboard-search-input">
+              Search donations and posts
+            </label>
+            <input
+              ref={searchInputRef}
+              id="dashboard-search-input"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => onSearchQueryChange(event.target.value)}
+              placeholder="Search donations, posts, cheer wall…"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <div className="mt-3 min-h-0 max-h-64 overflow-y-auto">
+              {searchQuery.trim() ? (
+                searchResults.length > 0 ? (
+                  <ul className="space-y-1">
+                    {searchResults.map((result) => (
+                      <li key={result.key}>
+                        <button
+                          type="button"
+                          className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                          onClick={() => {
+                            onSearchResultSelect(result);
+                            setSearchOpen(false);
+                            onSearchQueryChange("");
+                          }}
+                        >
+                          <p className="text-sm font-semibold text-slate-900">{result.title}</p>
+                          <p className="mt-0.5 text-xs text-slate-500">{result.subtitle}</p>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-2 py-3 text-sm text-slate-500">No results found.</p>
+                )
+              ) : (
+                <p className="px-2 py-3 text-sm text-slate-500">
+                  Type an amount, status, or message.
+                </p>
+              )}
+            </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {notificationsOpen ? (
+        <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">
+          <button
+            type="button"
+            className="absolute inset-0 bg-slate-900/10"
+            aria-label="Close notifications"
+            onClick={() => setNotificationsOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dashboard-notifications-title"
+            className="relative z-10 flex max-h-[min(85dvh,36rem)] w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[32rem] sm:w-[24rem] sm:rounded-2xl"
+          >
+            <div className="mx-auto mb-3 mt-3 h-1 w-10 shrink-0 rounded-full bg-slate-200 sm:hidden" />
+            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <h2 id="dashboard-notifications-title" className="text-base font-semibold text-slate-900">
+                  Notifications
+                </h2>
+                {notifications.length > 0 ? (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+                    {notifications.length}
+                  </span>
+                ) : null}
+                {unreadNotificationCount > 0 ? (
+                  <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-600">
+                    {unreadNotificationCount} new
+                  </span>
+                ) : null}
+              </div>
+              <button
+                type="button"
+                onClick={() => setNotificationsOpen(false)}
+                className="rounded-lg px-2 py-1 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              >
+                Close
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
+              {notifications.length > 0 ? (
+                <ul className="space-y-2">
+                  {notifications.map((notification) => {
+                    const senderName = notification.senderName ?? "WMAD Admin";
+                    const sentAt = formatNotificationTime(notification.createdAt);
+
+                    return (
+                      <li
+                        key={notification.id}
+                        className={`rounded-xl border ${
+                          notification.isUnread
+                            ? "border-emerald-200 bg-emerald-50/70"
+                            : "border-slate-100 bg-white"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2 px-3 py-3">
+                          <button
+                            type="button"
+                            className="min-w-0 flex-1 text-left transition hover:opacity-90"
+                            onClick={() => {
+                              onNotificationSelect(notification);
+                              setNotificationsOpen(false);
+                            }}
+                          >
+                            <div className="flex gap-3">
+                              <NotificationAvatar
+                                name={senderName}
+                                profileImage={notification.senderProfileImage ?? null}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <p className="truncate text-xs font-semibold text-slate-700">
+                                      {senderName}
+                                    </p>
+                                    <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                                      {notification.title}
+                                    </p>
+                                  </div>
+                                  {notification.isUnread ? (
+                                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                                  ) : null}
+                                </div>
+                                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                                  {notification.message}
+                                </p>
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                  {notification.kind === "news" || notification.kind === "message" ? (
+                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                                      {notification.kind === "news" ? "News" : "Message"}
+                                    </span>
+                                  ) : null}
+                                  {notification.kind === "approved" ? (
+                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                                      Approved
+                                    </span>
+                                  ) : null}
+                                  {notification.kind === "pending" ? (
+                                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                                      Pending
+                                    </span>
+                                  ) : null}
+                                  {sentAt ? (
+                                    <span className="text-[10px] text-slate-400">{sentAt}</span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </div>
+                          </button>
+                          {notification.serverId && onNotificationToggleRead ? (
+                            <button
+                              type="button"
+                              onClick={() => onNotificationToggleRead(notification)}
+                              className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[6px] font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                            >
+                              {notification.isUnread ? "Mark read" : "Mark unread"}
+                            </button>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="px-2 py-6 text-center text-sm text-slate-500">No notifications yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

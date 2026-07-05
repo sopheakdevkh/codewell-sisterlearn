@@ -6,14 +6,161 @@ type MonthlyPoint = {
   donationCount: number;
 };
 
+export type BarChartPoint = {
+  label: string;
+  value: number;
+};
+
 type DonationTrendChartProps = {
   data: MonthlyPoint[];
+};
+
+type TrackingBarChartProps = {
+  title: string;
+  unit?: string;
+  data: BarChartPoint[];
+  emptyMessage?: string;
+  valueFormatter?: (value: number) => string;
 };
 
 function formatMonthLabel(monthKey: string) {
   const [year, month] = monthKey.split("-");
   const date = new Date(Number(year), Number(month) - 1, 1);
   return date.toLocaleDateString(undefined, { month: "short" });
+}
+
+function niceChartMax(value: number): number {
+  if (value <= 0) return 10;
+  const magnitude = 10 ** Math.floor(Math.log10(value));
+  const normalized = value / magnitude;
+  const nice =
+    normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
+  return nice * magnitude;
+}
+
+function buildYAxisTicks(maxValue: number, tickCount = 5): number[] {
+  const max = niceChartMax(maxValue);
+  const step = max / tickCount;
+  return Array.from({ length: tickCount + 1 }, (_, index) =>
+    Math.round(step * index * 100) / 100,
+  );
+}
+
+function defaultValueFormatter(value: number, unit?: string) {
+  if (unit === "$") {
+    if (value >= 1000) return `$${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
+    return `$${value.toFixed(value % 1 === 0 ? 0 : 2)}`;
+  }
+  if (unit) return `${value}${unit}`;
+  return String(value);
+}
+
+export function TrackingBarChart({
+  title,
+  unit,
+  data,
+  emptyMessage = "No data yet",
+  valueFormatter,
+}: TrackingBarChartProps) {
+  const formatValue =
+    valueFormatter ?? ((value: number) => defaultValueFormatter(value, unit));
+  const maxValue = Math.max(...data.map((point) => point.value), 0);
+  const yMax = niceChartMax(maxValue);
+  const yTicks = buildYAxisTicks(maxValue);
+
+  if (data.length === 0 || maxValue <= 0) {
+    return (
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
+          {title}
+        </h3>
+        <div className="mt-6 flex h-56 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
+          {emptyMessage}
+        </div>
+      </div>
+    );
+  }
+
+  const width = 640;
+  const height = 260;
+  const padLeft = 52;
+  const padRight = 16;
+  const padTop = 12;
+  const padBottom = 44;
+  const chartW = width - padLeft - padRight;
+  const chartH = height - padTop - padBottom;
+  const barGap = 16;
+  const barWidth = Math.min(
+    56,
+    (chartW - barGap * (data.length - 1)) / Math.max(data.length, 1),
+  );
+  const groupWidth = chartW / data.length;
+
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
+        {title}
+      </h3>
+      <div className="mt-4">
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-64 w-full" role="img" aria-label={title}>
+          {yTicks.map((tick) => {
+            const y = padTop + chartH - (tick / yMax) * chartH;
+            return (
+              <g key={tick}>
+                <line
+                  x1={padLeft}
+                  x2={width - padRight}
+                  y1={y}
+                  y2={y}
+                  stroke="rgb(226 232 240)"
+                  strokeWidth="1"
+                />
+                <text
+                  x={padLeft - 10}
+                  y={y + 4}
+                  textAnchor="end"
+                  className="fill-slate-400 text-[11px]"
+                >
+                  {formatValue(tick)}
+                </text>
+              </g>
+            );
+          })}
+
+          {data.map((point, index) => {
+            const barHeight = Math.max(4, (point.value / yMax) * chartH);
+            const x = padLeft + index * groupWidth + (groupWidth - barWidth) / 2;
+            const y = padTop + chartH - barHeight;
+            const labelX = padLeft + index * groupWidth + groupWidth / 2;
+
+            return (
+              <g key={`${point.label}-${index}`}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={barWidth}
+                  height={barHeight}
+                  rx="4"
+                  fill="rgb(5 150 105)"
+                  className="transition-opacity hover:opacity-85"
+                >
+                  <title>{`${point.label}: ${formatValue(point.value)}`}</title>
+                </rect>
+                <text
+                  x={labelX}
+                  y={height - 14}
+                  textAnchor="middle"
+                  className="fill-slate-500 text-[11px] font-medium"
+                >
+                  {point.label.length > 10 ? `${point.label.slice(0, 9)}…` : point.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
 }
 
 export function DonationTrendChart({ data }: DonationTrendChartProps) {

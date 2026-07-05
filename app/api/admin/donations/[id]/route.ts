@@ -1,5 +1,6 @@
 import { getTokenFromCookieHeader, verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sendDonationApprovedNotification } from "@/lib/system-notifications";
 
 const ALLOWED_PAYMENT_TYPES = [
   "CASH",
@@ -26,7 +27,7 @@ async function requireAdmin(req: Request) {
   if (payload.role !== "ADMIN") {
     return { error: Response.json({ error: "Forbidden" }, { status: 403 }) };
   }
-  return {};
+  return { adminId: payload.id };
 }
 
 export async function PATCH(req: Request, { params }: RouteParams) {
@@ -41,7 +42,7 @@ export async function PATCH(req: Request, { params }: RouteParams) {
 
   const existing = await prisma.donation.findUnique({
     where: { id: donationId },
-    select: { id: true },
+    select: { id: true, userId: true, amount: true, status: true },
   });
   if (!existing) {
     return Response.json({ error: "Donation not found" }, { status: 404 });
@@ -98,6 +99,14 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       },
     },
   });
+
+  if (nextStatus === "APPROVED" && existing.status === "PENDING") {
+    try {
+      await sendDonationApprovedNotification(existing.userId, auth.adminId, amount);
+    } catch {
+      // update succeeds even if notification insert fails
+    }
+  }
 
   return Response.json(updated);
 }

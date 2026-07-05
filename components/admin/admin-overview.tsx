@@ -1,5 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
+import {
+  IconClock,
+  IconDollar,
+  IconTable,
+  IconUsers,
+} from "@/components/admin/admin-icons";
 import {
   AdminCard,
   AdminDonationStatusBadge,
@@ -8,7 +15,8 @@ import {
   adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
-import { DonationTrendChart, MiniDonationBars } from "@/components/admin/admin-charts";
+import { DonationTrendChart, MiniDonationBars, TrackingBarChart } from "@/components/admin/admin-charts";
+import type { BarChartPoint } from "@/components/admin/admin-charts";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 
 type OverviewDonation = {
@@ -34,6 +42,9 @@ type AdminOverviewProps = {
   };
   pendingDonations: OverviewDonation[];
   recentDonations: OverviewDonation[];
+  monthlyAmountBars: BarChartPoint[];
+  paymentTypeBars: BarChartPoint[];
+  statusCountBars: BarChartPoint[];
   approvingDonationId: number | null;
   onApprove: (id: number) => void;
   onNavigate: (panel: AdminPanel) => void;
@@ -43,14 +54,25 @@ function MetricPill({
   label,
   value,
   icon,
+  tone = "slate",
 }: {
   label: string;
   value: string | number;
-  icon: string;
+  icon: ReactNode;
+  tone?: "emerald" | "amber" | "sky" | "slate";
 }) {
+  const toneStyles = {
+    emerald: "bg-emerald-100 text-emerald-700",
+    amber: "bg-amber-100 text-amber-700",
+    sky: "bg-sky-100 text-sky-700",
+    slate: "bg-slate-100 text-slate-600",
+  } as const;
+
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-sm shadow-sm">
+      <span
+        className={`flex h-9 w-9 items-center justify-center rounded-xl shadow-sm ${toneStyles[tone]}`}
+      >
         {icon}
       </span>
       <div>
@@ -65,6 +87,9 @@ export function AdminOverview({
   totals,
   pendingDonations,
   recentDonations,
+  monthlyAmountBars,
+  paymentTypeBars,
+  statusCountBars,
   approvingDonationId,
   onApprove,
   onNavigate,
@@ -97,13 +122,29 @@ export function AdminOverview({
           <DonationTrendChart data={totals.monthlyReport} />
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <MetricPill label="Members" value={totals.memberCount} icon="◉" />
-            <MetricPill label="Pending" value={totals.pendingDonationCount} icon="◷" />
-            <MetricPill label="Records" value={totals.totalDonations} icon="▤" />
+            <MetricPill
+              label="Members"
+              value={totals.memberCount}
+              tone="emerald"
+              icon={<IconUsers className="h-[18px] w-[18px]" />}
+            />
+            <MetricPill
+              label="Pending"
+              value={totals.pendingDonationCount}
+              tone="amber"
+              icon={<IconClock className="h-[18px] w-[18px]" />}
+            />
+            <MetricPill
+              label="Records"
+              value={totals.totalDonations}
+              tone="sky"
+              icon={<IconTable className="h-[18px] w-[18px]" />}
+            />
             <MetricPill
               label="Approved Total"
               value={`$${totals.totalAmount.toFixed(0)}`}
-              icon="◆"
+              tone="slate"
+              icon={<IconDollar className="h-[18px] w-[18px]" />}
             />
           </div>
         </AdminCard>
@@ -143,6 +184,26 @@ export function AdminOverview({
             </button>
           </AdminCard>
         </div>
+      </section>
+
+      <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <TrackingBarChart
+          title="Monthly Donations ($)"
+          unit="$"
+          data={monthlyAmountBars}
+          emptyMessage="No approved donations by month yet."
+        />
+        <TrackingBarChart
+          title="Donations by Payment Method ($)"
+          unit="$"
+          data={paymentTypeBars}
+          emptyMessage="No payment method data yet."
+        />
+        <TrackingBarChart
+          title="Donation Status (count)"
+          data={statusCountBars}
+          emptyMessage="No donation records yet."
+        />
       </section>
 
       {pendingDonations.length > 0 ? (

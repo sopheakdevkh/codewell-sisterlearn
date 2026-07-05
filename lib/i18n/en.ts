@@ -73,6 +73,13 @@ export const en = {
     quote:
       "To contribute to the wellbeing of disadvantaged children through transparent giving, community care, and support they can rely on.",
   },
+  ourTeam: {
+    eyebrow: "Our team",
+    title: "People Behind WMAD",
+    description:
+      "Meet the alumni and volunteers who coordinate donations, outreach, and community programs.",
+    empty: "Team profiles will appear here once added by an admin.",
+  },
   cheerWall: {
     eyebrow: "Cheer wall",
     title: "Messages of hope for the kids",

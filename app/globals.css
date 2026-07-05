@@ -54,13 +54,14 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --font-khmer: var(--font-battambang);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-geist-sans);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,6 +76,14 @@ html {
   max-width: 100%;
   overflow-x: hidden;
   overscroll-behavior-x: none;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
 body {
@@ -85,11 +94,17 @@ body {
   overscroll-behavior-x: none;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
 }
 
-html[data-locale="km"] body {
-  font-family: var(--font-khmer), var(--font-geist-sans), Arial, Helvetica, sans-serif;
+html[data-locale="km"][data-site="public"] {
+  --font-display: var(--font-battambang);
+  --font-section-title: var(--font-battambang);
+}
+
+html[data-locale="km"][data-site="public"],
+html[data-locale="km"][data-site="public"] body {
+  font-family: var(--font-battambang), sans-serif;
 }
 
 @keyframes admin-panel-in {

@@ -1,4 +1,10 @@
 import type { ReactNode } from "react";
+import {
+  IconClock,
+  IconDollar,
+  IconStack,
+  IconTrending,
+} from "@/components/admin/admin-icons";
 
 export const adminInputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
@@ -92,11 +98,11 @@ const statVariants = {
   },
 } as const;
 
-const statIcons = {
-  emerald: "◆",
-  amber: "◷",
-  sky: "◎",
-  slate: "▣",
+const statIconComponents = {
+  emerald: IconDollar,
+  amber: IconClock,
+  sky: IconStack,
+  slate: IconTrending,
 } as const;
 
 export function AdminStatCard({
@@ -106,16 +112,17 @@ export function AdminStatCard({
   variant = "slate",
 }: AdminStatCardProps) {
   const styles = statVariants[variant];
+  const StatIcon = statIconComponents[variant];
 
   return (
     <article
       className={`group relative overflow-hidden rounded-bl-[2rem] rounded-tr-2xl border p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${styles.card}`}
     >
       <div
-        className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-bl-xl rounded-tr-lg text-sm ${styles.icon}`}
+        className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-bl-xl rounded-tr-lg ${styles.icon}`}
         aria-hidden
       >
-        {statIcons[variant]}
+        <StatIcon className="h-5 w-5" />
       </div>
       <p className={`text-sm font-medium ${styles.label}`}>{label}</p>
       <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>

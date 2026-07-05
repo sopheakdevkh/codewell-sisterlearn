@@ -3,19 +3,26 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/components/language-provider";
+import { useSiteContent } from "@/components/site-content-provider";
 import { SectionTitle } from "@/components/section-title";
-import { HERO_SLIDES } from "@/lib/home-images";
 
 const SLIDE_INTERVAL_MS = 4000;
 
 export function HomeHero() {
   const t = useTranslation();
+  const { content } = useSiteContent();
+  const { hero } = content;
+  const slides = hero.slides;
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
-  const goToSlide = useCallback((index: number) => {
-    setActiveIndex((index + HERO_SLIDES.length) % HERO_SLIDES.length);
-  }, []);
+  const goToSlide = useCallback(
+    (index: number) => {
+      if (slides.length === 0) return;
+      setActiveIndex((index + slides.length) % slides.length);
+    },
+    [slides.length],
+  );
 
   const goNext = useCallback(() => {
     goToSlide(activeIndex + 1);
@@ -26,10 +33,12 @@ export function HomeHero() {
   }, [activeIndex, goToSlide]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || slides.length <= 1) return;
     const id = window.setInterval(goNext, SLIDE_INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [paused, goNext]);
+  }, [paused, goNext, slides.length]);
+
+  const activeSlide = slides[activeIndex] ?? slides[0];
 
   return (
     <section
@@ -38,11 +47,10 @@ export function HomeHero() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {/* Background slides */}
       <div className="absolute inset-0" aria-hidden>
-        {HERO_SLIDES.map((slide, index) => (
+        {slides.map((slide, index) => (
           <div
-            key={slide.src}
+            key={`${slide.src}-${index}`}
             className={`absolute inset-0 overflow-hidden transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
               index === activeIndex ? "opacity-100" : "opacity-0"
             }`}
@@ -61,45 +69,43 @@ export function HomeHero() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20" />
       </div>
 
-      {/* Hero content */}
       <div className="relative z-10 flex flex-1 items-center px-4 pb-12 pt-24 md:px-6 md:pb-16 md:pt-28">
         <div className="mx-auto w-full max-w-6xl">
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">
-            {t.hero.eyebrow}
+            {hero.eyebrow}
           </p>
           <SectionTitle
             as="h1"
             className="mt-4 max-w-2xl text-4xl leading-[1.12] text-white md:text-5xl lg:text-6xl"
           >
-            {t.hero.title}
+            {hero.title}
           </SectionTitle>
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 md:text-base md:leading-8">
-            {t.hero.description}
+            {hero.description}
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href="/register"
               className="inline-flex items-center justify-center rounded-bl-xl rounded-tr-lg border border-emerald-500 bg-emerald-500 px-7 py-3 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-lg hover:shadow-emerald-900/40"
             >
-              {t.hero.donateNow}
+              {hero.donateNow}
             </Link>
             <Link
               href="/login"
               className="inline-flex items-center justify-center rounded-bl-xl rounded-tr-lg border border-white/60 px-7 py-3 text-sm font-semibold text-white transition duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white/15"
             >
-              {t.hero.learnMore}
+              {hero.learnMore}
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Slider controls */}
       <div className="relative z-20 flex items-center justify-between px-4 pb-8 md:px-6">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            {HERO_SLIDES.map((slide, index) => (
+            {slides.map((slide, index) => (
               <button
-                key={slide.src}
+                key={`${slide.src}-dot-${index}`}
                 type="button"
                 aria-label={`${t.hero.showSlide} ${index + 1}: ${slide.alt}`}
                 aria-current={index === activeIndex ? "true" : undefined}
@@ -134,9 +140,11 @@ export function HomeHero() {
         </div>
       </div>
 
-      <p className="sr-only" aria-live="polite">
-        {HERO_SLIDES[activeIndex].alt}
-      </p>
+      {activeSlide ? (
+        <p className="sr-only" aria-live="polite">
+          {activeSlide.alt}
+        </p>
+      ) : null}
     </section>
   );
 }

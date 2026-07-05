@@ -19,12 +19,20 @@ import {
   adminTextareaClass,
 } from "@/components/admin/admin-ui";
 import { DonationReceiptCard } from "@/components/donation-receipt-card";
+import { TrackingBarChart } from "@/components/admin/admin-charts";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
 import { buildAdminSearchResults } from "@/lib/admin-search";
+import { buildDonationChartMetrics } from "@/lib/donation-chart-data";
 import type { ActionFlashHandler } from "@/lib/action-flash";
 import { CommunityPostsPanel } from "@/components/community-posts-panel";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import { DashboardProfileSection } from "@/components/dashboard-profile-section";
+import { SiteContentPanel } from "@/components/admin/site-content-panel";
+import { TeamMembersPanel } from "@/components/admin/team-members-panel";
+import { MemberMessagingPanel } from "@/components/admin/member-messaging-panel";
+import type { SiteContentByLocale } from "@/lib/site-content";
+import { SITE_CONTENT_SECTIONS } from "@/lib/site-content";
+import type { TeamMemberItem } from "@/lib/team-members";
 
 type MemberUser = {
   id: number;
@@ -72,6 +80,8 @@ type AdminWorkspaceProps = {
   memberManagementList: MemberManagementRow[];
   memberUsers: MemberUser[];
   communityPosts: CommunityPostItem[];
+  initialSiteContent: SiteContentByLocale;
+  initialTeamMembers: TeamMemberItem[];
 };
 
 type DonationMgmtSheet =
@@ -95,6 +105,8 @@ export function AdminWorkspace({
   memberManagementList: initialMemberManagementList,
   memberUsers,
   communityPosts: initialCommunityPosts,
+  initialSiteContent,
+  initialTeamMembers,
 }: AdminWorkspaceProps) {
   const [activePanel, setActivePanel] = useState<AdminPanel>("overview");
   const [adminDisplayName, setAdminDisplayName] = useState(adminName);
@@ -139,6 +151,7 @@ export function AdminWorkspace({
   const [memberDeleteSheetUserId, setMemberDeleteSheetUserId] = useState<number | null>(null);
   const [memberDeleteSheetEntered, setMemberDeleteSheetEntered] = useState(false);
   const [memberDeleteFormError, setMemberDeleteFormError] = useState("");
+  const [siteContentDraft, setSiteContentDraft] = useState(initialSiteContent);
 
   const [donationMgmtSheet, setDonationMgmtSheet] = useState<DonationMgmtSheet>(null);
   const [donationMgmtSheetEntered, setDonationMgmtSheetEntered] = useState(false);
@@ -402,6 +415,11 @@ export function AdminWorkspace({
     };
   }, [donations, pendingDonations, donationCatalog.length, members.length]);
 
+  const chartMetrics = useMemo(
+    () => buildDonationChartMetrics(donationCatalog),
+    [donationCatalog],
+  );
+
   const sortedMembers = useMemo(() => {
     return [...members].sort((a, b) => {
       const byStatus = MEMBER_STATUS_SORT[a.status] - MEMBER_STATUS_SORT[b.status];
@@ -634,6 +652,9 @@ export function AdminWorkspace({
             totals={totals}
             pendingDonations={pendingDonations}
             recentDonations={donationCatalog}
+            monthlyAmountBars={chartMetrics.monthlyAmountBars}
+            paymentTypeBars={chartMetrics.paymentTypeBars}
+            statusCountBars={chartMetrics.statusCountBars}
             approvingDonationId={approvingDonationId}
             onApprove={handleApproveDonation}
             onNavigate={setActivePanel}
@@ -1016,6 +1037,13 @@ export function AdminWorkspace({
             </AdminPanelSection>
 
             <AdminPanelSection show={activePanel === "monthly"}>
+              <div className="space-y-6">
+                <TrackingBarChart
+                  title="Monthly Donations ($)"
+                  unit="$"
+                  data={chartMetrics.monthlyAmountBars}
+                  emptyMessage="No approved donations by month yet."
+                />
               <AdminCard>
                 <AdminSectionHeader
                   title="Report by Month"
@@ -1055,6 +1083,7 @@ export function AdminWorkspace({
                   </table>
                 </AdminTableShell>
               </AdminCard>
+              </div>
             </AdminPanelSection>
 
             <AdminPanelSection show={activePanel === "communityPosts"}>
@@ -1072,6 +1101,30 @@ export function AdminWorkspace({
                 description="Share announcements, event photos, and updates. Admins and approved members can post to the public feed."
                 onActionFlash={handleActionFlash}
               />
+            </AdminPanelSection>
+
+            <AdminPanelSection show={activePanel === "memberMessaging"}>
+              <MemberMessagingPanel
+                memberUsers={memberUsers.map((member) => ({
+                  id: member.id,
+                  name: member.name,
+                  email: member.email,
+                }))}
+              />
+            </AdminPanelSection>
+
+            {SITE_CONTENT_SECTIONS.map((section) => (
+              <AdminPanelSection key={section.panel} show={activePanel === section.panel}>
+                <SiteContentPanel
+                  section={section.id}
+                  contentByLocale={siteContentDraft}
+                  onContentChange={setSiteContentDraft}
+                />
+              </AdminPanelSection>
+            ))}
+
+            <AdminPanelSection show={activePanel === "teamManagement"}>
+              <TeamMembersPanel initialMembers={initialTeamMembers} />
             </AdminPanelSection>
 
             <AdminPanelSection show={activePanel === "profile"}>

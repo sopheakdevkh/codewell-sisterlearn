@@ -10,6 +10,5 @@ export type AdminPanel =
   | "recent"
   | "monthly"
   | "communityPosts"
-  | "teamManagement"
   | "memberMessaging"
   | SiteContentAdminPanel;

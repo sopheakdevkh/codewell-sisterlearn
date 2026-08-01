@@ -1,49 +1,8 @@
 export const en = {
-  lang: {
-    en: "EN",
-    km: "ខ្មែរ",
-    switchLabel: "Switch language",
-  },
-  nav: {
-    home: "Home",
-    causes: "Causes",
-    about: "About",
-    donors: "Donors",
-    cheerWall: "Cheer Wall",
-    posts: "Posts",
-    login: "Login",
-    donate: "Make a Donation",
-  },
   hero: {
-    eyebrow: "Get started today",
-    title: "Help The Children When They Need.",
-    description:
-      "The world calls for acts from us, simplicity of life, the spirit of prayer, charity towards all, especially towards the lowly and the poor.",
-    donateNow: "Donate now",
-    learnMore: "Learn more →",
     prevSlide: "Previous slide",
     nextSlide: "Next slide",
     showSlide: "Show slide",
-  },
-  causes: {
-    eyebrow: "Good causes",
-    title: "Help The Poor Throughout Us",
-    description: "Every contribution is tracked and shared with members after verification.",
-    cards: [
-      {
-        title: "Transparent giving",
-        body: "Admins record donations with payment details and proof so members always know what was received.",
-      },
-      {
-        title: "Member accounts",
-        body: "Create an account and jump into your dashboard anytime to view your history and profile.",
-      },
-      {
-        title: "Lasting impact",
-        body: "Monthly summaries and receipts help your community see progress over time.",
-      },
-    ],
-    readMore: "Read more",
   },
   aboutUs: {
     eyebrow: "About us",
@@ -73,13 +32,6 @@ export const en = {
     quote:
       "To contribute to the wellbeing of disadvantaged children through transparent giving, community care, and support they can rely on.",
   },
-  ourTeam: {
-    eyebrow: "Our team",
-    title: "People Behind WMAD",
-    description:
-      "Meet the alumni and volunteers who coordinate donations, outreach, and community programs.",
-    empty: "Team profiles will appear here once added by an admin.",
-  },
   cheerWall: {
     eyebrow: "Cheer wall",
     title: "Messages of hope for the kids",
@@ -98,26 +50,6 @@ export const en = {
     cta: "Want to post?",
     loginLink: "Sign in",
   },
-  activity: {
-    eyebrow: "Our activity",
-    title: "How We Support Communities",
-    description:
-      "We run monthly initiatives with members and volunteers, then publish transparent updates for each activity.",
-    cards: [
-      {
-        title: "Food distribution day",
-        body: "Packed and delivered essential food kits to families in need with member volunteers.",
-      },
-      {
-        title: "School support drive",
-        body: "Provided learning supplies and support funds for students to continue education.",
-      },
-      {
-        title: "Community health outreach",
-        body: "Organized a local outreach program with hygiene kits and awareness materials.",
-      },
-    ],
-  },
   footer: {
     title: "Ready to give?",
     description: "Create your account and join our donor community.",
@@ -126,36 +58,43 @@ export const en = {
   },
   auth: {
     login: {
-      eyebrow: "Welcome back",
-      title: "Login to your account",
-      description: "Admin goes to admin portal, member goes to dashboard automatically.",
+      portalTitle: "WMAD Donate Portal",
+      welcome: "Welcome back to WMAD Alumni.",
+      brand: "WMAD",
+      signIn: "Sign In",
+      enterPassword: "Enter password",
       email: "Email",
       password: "Password",
-      submit: "Login",
-      submitting: "Logging in…",
-      newDonor: "New donor?",
+      continue: "Continue",
+      submit: "Sign in",
+      submitting: "Signing in…",
+      back: "Back",
+      newDonor: "New donor? Create an account",
       register: "Create an account",
       error: "Login failed.",
+      emailRequired: "Please enter your email.",
     },
     register: {
-      eyebrow: "New donor",
-      title: "Create your account",
-      description:
-        "Register as a member and you'll be signed in automatically to view and manage your donations on your dashboard.",
+      portalTitle: "WMAD Donate Portal",
+      welcome: "Join WMAD Alumni and start giving.",
+      brand: "WMAD",
+      signUp: "Sign Up",
+      createAccount: "Create account",
+      yourDetails: "Your details",
       name: "Full name",
       email: "Email",
       password: "Password",
-      major: "Major / field of study (optional)",
-      profileUrl: "Profile image URL (optional)",
-      uploadLabel: "Or upload profile photo",
-      uploading: "Uploading...",
-      imageSaved: "Photo saved — it will be sent when you submit the form.",
-      imageUploadError: "Image upload failed.",
-      submit: "Register",
-      submitting: "Creating account...",
-      hasAccount: "Already have an account?",
-      login: "Log in",
+      major: "Major / field (optional)",
+      continue: "Continue",
+      submit: "Create account",
+      submitting: "Creating account…",
+      back: "Back",
+      hasAccount: "Already have an account? Sign in",
+      login: "Sign in",
       error: "Registration failed.",
+      emailRequired: "Please enter your email.",
+      nameRequired: "Please enter your name.",
+      passwordRequired: "Please enter a password (at least 6 characters).",
     },
   },
   warmWishes: {

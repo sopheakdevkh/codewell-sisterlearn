@@ -28,11 +28,9 @@ import { CommunityPostsPanel } from "@/components/community-posts-panel";
 import type { CommunityPostItem } from "@/components/community-posts-types";
 import { DashboardProfileSection } from "@/components/dashboard-profile-section";
 import { SiteContentPanel } from "@/components/admin/site-content-panel";
-import { TeamMembersPanel } from "@/components/admin/team-members-panel";
 import { MemberMessagingPanel } from "@/components/admin/member-messaging-panel";
 import type { SiteContentByLocale } from "@/lib/site-content";
 import { SITE_CONTENT_SECTIONS } from "@/lib/site-content";
-import type { TeamMemberItem } from "@/lib/team-members";
 
 type MemberUser = {
   id: number;
@@ -81,7 +79,6 @@ type AdminWorkspaceProps = {
   memberUsers: MemberUser[];
   communityPosts: CommunityPostItem[];
   initialSiteContent: SiteContentByLocale;
-  initialTeamMembers: TeamMemberItem[];
 };
 
 type DonationMgmtSheet =
@@ -106,7 +103,6 @@ export function AdminWorkspace({
   memberUsers,
   communityPosts: initialCommunityPosts,
   initialSiteContent,
-  initialTeamMembers,
 }: AdminWorkspaceProps) {
   const [activePanel, setActivePanel] = useState<AdminPanel>("overview");
   const [adminDisplayName, setAdminDisplayName] = useState(adminName);
@@ -1122,10 +1118,6 @@ export function AdminWorkspace({
                 />
               </AdminPanelSection>
             ))}
-
-            <AdminPanelSection show={activePanel === "teamManagement"}>
-              <TeamMembersPanel initialMembers={initialTeamMembers} />
-            </AdminPanelSection>
 
             <AdminPanelSection show={activePanel === "profile"}>
               <DashboardProfileSection

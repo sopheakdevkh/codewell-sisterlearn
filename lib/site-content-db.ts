@@ -2,7 +2,6 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { Locale } from "@/lib/i18n/types";
 import {
-  buildDefaultSiteContent,
   buildDefaultSiteContentByLocale,
   normalizeSiteContent,
   type SiteContentByLocale,
@@ -18,25 +17,6 @@ function isMissingSiteContentTable(error: unknown) {
   if (!error || typeof error !== "object") return false;
   const code = "code" in error ? error.code : undefined;
   return code === "P2021" || code === "42P01";
-}
-
-export async function getSiteContentForLocale(locale: Locale): Promise<SiteContentData> {
-  try {
-    const rows = await prisma.$queryRaw<Array<{ data: unknown }>>(
-      Prisma.sql`SELECT data FROM "SiteContent" WHERE locale = ${locale} LIMIT 1`,
-    );
-
-    if (rows.length === 0) {
-      return buildDefaultSiteContent(locale);
-    }
-
-    return normalizeSiteContent(locale, rows[0].data);
-  } catch (error) {
-    if (isMissingSiteContentTable(error)) {
-      return buildDefaultSiteContent(locale);
-    }
-    throw error;
-  }
 }
 
 export async function getAllSiteContent(): Promise<SiteContentByLocale> {

@@ -5,7 +5,7 @@ import type { TranslationDict } from "./translation-dict";
 
 export type { Locale, TranslationDict };
 export { en, km };
-export { LOCALES, LOCALE_COOKIE } from "./types";
+export { LOCALE_COOKIE } from "./types";
 
 const dictionaries: Record<Locale, TranslationDict> = { en, km };
 

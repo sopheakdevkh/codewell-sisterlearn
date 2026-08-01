@@ -17,17 +17,9 @@ export const HERO_SLIDES = [
   },
 ] as const;
 
-export const ACTIVITY_IMAGES = [
-  "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=900&q=80",
-] as const;
-
-export const ABOUT_US_IMAGE = HERO_SLIDES[0];
-
 export const HOPE_BANNER_IMAGE = HERO_SLIDES[0];
 
 export const AUTH_PAGE_BACKGROUND = {
-  src: ACTIVITY_IMAGES[1],
-  alt: "Students learning together in a classroom",
+  src: "/auth-bg.jpg",
+  alt: "WMAD alumni group",
 } as const;

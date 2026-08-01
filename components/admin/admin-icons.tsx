@@ -104,15 +104,6 @@ export function IconPost({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
-export function IconGlobe({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function IconDollar({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
@@ -134,37 +125,6 @@ export function IconTrending({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <path d="M4 18h16M7 14l3-3 3 2 5-6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function IconHourglass({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path d="M8 4h8M8 20h8M9 4v3a4 4 0 0 0 2.5 3.7V12H9v1.3A4 4 0 0 0 11.5 17V20h1v-3a4 4 0 0 0 2.5-3.7V12h-2.5V7.7A4 4 0 0 0 14 4V4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function IconSiteHero({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <circle cx="8.5" cy="10" r="1.5" fill="currentColor" stroke="none" />
-      <path d="M3 15l4-4 3 3 5-6 4 5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function IconSiteCauses({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <path
-        d="M12 20.5s-6.5-3.8-6.5-8.5A4.5 4.5 0 0 1 12 8.5a4.5 4.5 0 0 1 6.5 3.5c0 4.7-6.5 8.5-6.5 8.5Z"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d="M12 8.5V6M10 4.5h4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -206,33 +166,12 @@ export function IconSiteCheer({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
-export function IconSiteActivity({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <rect x="4" y="5" width="16" height="15" rx="2" />
-      <path d="M8 3v4M16 3v4M4 10h16" strokeLinecap="round" />
-      <path d="M8 14h3M8 17.5h5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function IconSiteFooter({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <path d="M4 15h16" strokeLinecap="round" />
       <path d="M8 18h8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function IconSiteOurTeam({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-      <circle cx="9" cy="8" r="3" />
-      <path d="M4 19c0-2.5 2.2-4 5-4" strokeLinecap="round" />
-      <circle cx="17" cy="9" r="2.5" />
-      <path d="M14.5 19c.3-1.8 1.8-3 3.5-3" strokeLinecap="round" />
     </svg>
   );
 }

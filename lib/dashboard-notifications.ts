@@ -73,10 +73,3 @@ export function markDashboardNotificationsRead(
 ) {
   saveStoredStatuses(userId, currentStatuses(donations));
 }
-
-export function countUnreadApprovalNotifications(
-  _userId: number,
-  _donations: DonationSnapshot[],
-): number {
-  return 0;
-}

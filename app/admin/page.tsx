@@ -6,7 +6,6 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { findCommunityPostsForFeed, serializeCommunityPost } from "@/lib/community-posts-db";
 import { getAllSiteContent } from "@/lib/site-content-db";
-import { findAllTeamMembers } from "@/lib/team-members-db";
 
 async function loadProfileImagesByUserIds(ids: number[]) {
   const unique = [...new Set(ids.filter((id) => Number.isFinite(id)))];
@@ -101,7 +100,6 @@ export default async function AdminPage() {
   const communityPostsRaw = await findCommunityPostsForFeed(48);
   const communityPosts = communityPostsRaw.map(serializeCommunityPost);
   const siteContent = await getAllSiteContent();
-  const teamMembers = await findAllTeamMembers();
 
   return (
     <AdminWorkspace
@@ -123,7 +121,6 @@ export default async function AdminPage() {
         memberUsers={memberUsers}
         communityPosts={communityPosts}
         initialSiteContent={siteContent}
-        initialTeamMembers={teamMembers}
       />
   );
 }

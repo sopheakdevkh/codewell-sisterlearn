@@ -1,15 +1,28 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { AuthPageLayout } from "@/components/auth-page-layout";
-import { BackToHomeLink } from "@/components/back-to-home-link";
+import {
+  AuthBrandRow,
+  AuthCard,
+  AuthCircleButton,
+  AuthErrorSlot,
+  AuthFieldWithAction,
+  AuthFooterLink,
+  AuthFormStack,
+  AuthIdentityChip,
+  AuthStepTitle,
+  AuthUnderlineInput,
+} from "@/components/auth-ui";
 import { FlashBanner } from "@/components/flash-banner";
 import { PublicSiteFontScope } from "@/components/public-site-font-scope";
 import { useTranslation } from "@/components/language-provider";
 
+type Step = "email" | "details";
+
 export default function RegisterPage() {
   const t = useTranslation();
+  const [step, setStep] = useState<Step>("email");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,10 +30,27 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
+  const goToDetails = () => {
     setError("");
+    if (!email.trim() || !email.includes("@")) {
+      setError(t.auth.register.emailRequired);
+      return;
+    }
+    setStep("details");
+  };
+
+  const handleRegister = async () => {
+    setError("");
+    if (!name.trim()) {
+      setError(t.auth.register.nameRequired);
+      return;
+    }
+    if (password.length < 6) {
+      setError(t.auth.register.passwordRequired);
+      return;
+    }
+
+    setLoading(true);
 
     const res = await fetch("/api/auth/register", {
       method: "POST",
@@ -49,77 +79,113 @@ export default function RegisterPage() {
     window.location.href = "/dashboard";
   };
 
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (step === "email") {
+      goToDetails();
+      return;
+    }
+    void handleRegister();
+  };
+
   return (
-    <AuthPageLayout>
+    <AuthPageLayout
+      portalTitle={t.auth.register.portalTitle}
+      welcomeText={t.auth.register.welcome}
+    >
       <PublicSiteFontScope />
-      <div className="mb-5">
-        <BackToHomeLink variant="text" />
-      </div>
-      <p className="text-sm font-medium text-emerald-700">{t.auth.register.eyebrow}</p>
-      <h1 className="mt-1 text-2xl font-bold text-gray-900">{t.auth.register.title}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t.auth.register.description}</p>
+      <AuthCard>
+        <AuthBrandRow label={t.auth.register.brand} />
 
-      <form className="mt-5 space-y-3" onSubmit={handleRegister}>
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="text"
-          placeholder={t.auth.register.name}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          autoComplete="name"
-        />
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="email"
-          placeholder={t.auth.register.email}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          autoComplete="email"
-        />
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="password"
-          placeholder={t.auth.register.password}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          autoComplete="new-password"
-          minLength={6}
-        />
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="text"
-          placeholder={t.auth.register.major}
-          value={major}
-          onChange={(e) => setMajor(e.target.value)}
-          autoComplete="organization-title"
-        />
+        {step === "email" ? (
+          <div key="email" className="auth-step-enter block w-full">
+            <AuthStepTitle>{t.auth.register.signUp}</AuthStepTitle>
+            <form className="mt-10 block w-full" onSubmit={onSubmit}>
+              <AuthFieldWithAction>
+                <AuthUnderlineInput
+                  label={t.auth.register.email}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  autoFocus
+                  required
+                />
+                <AuthCircleButton
+                  label={t.auth.register.continue}
+                  onClick={goToDetails}
+                />
+              </AuthFieldWithAction>
+            </form>
+          </div>
+        ) : (
+          <div key="details" className="auth-step-enter block w-full">
+            <AuthIdentityChip
+              email={email.trim()}
+              onBack={() => {
+                setError("");
+                setStep("email");
+              }}
+              backLabel={t.auth.register.back}
+            />
+            <AuthStepTitle>{t.auth.register.yourDetails}</AuthStepTitle>
+            <AuthFormStack>
+              <form className="block w-full" onSubmit={onSubmit}>
+                <AuthUnderlineInput
+                  label={t.auth.register.name}
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  autoComplete="name"
+                  autoFocus
+                  required
+                />
+                <AuthUnderlineInput
+                  label={t.auth.register.password}
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                  minLength={6}
+                />
+                <AuthFieldWithAction>
+                  <AuthUnderlineInput
+                    label={t.auth.register.major}
+                    type="text"
+                    value={major}
+                    onChange={(e) => setMajor(e.target.value)}
+                    autoComplete="organization-title"
+                  />
+                  <AuthCircleButton
+                    label={
+                      loading
+                        ? t.auth.register.submitting
+                        : t.auth.register.submit
+                    }
+                    onClick={() => void handleRegister()}
+                    disabled={loading}
+                  />
+                </AuthFieldWithAction>
+              </form>
+            </AuthFormStack>
+          </div>
+        )}
 
-        <button
-          type="submit"
-          className="w-full rounded-bl-xl rounded-tr-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:opacity-60"
-          disabled={loading}
-        >
-          {loading ? t.auth.register.submitting : t.auth.register.submit}
-        </button>
-      </form>
+        {error ? (
+          <AuthErrorSlot>
+            <FlashBanner
+              variant="error"
+              onDismiss={() => setError("")}
+              className="rounded-lg"
+            >
+              {error}
+            </FlashBanner>
+          </AuthErrorSlot>
+        ) : null}
 
-      {error ? (
-        <FlashBanner variant="error" onDismiss={() => setError("")} className="mt-3 rounded-lg">
-          {error}
-        </FlashBanner>
-      ) : null}
-      <p className="mt-4 text-center text-sm text-neutral-600">
-        {t.auth.register.hasAccount}{" "}
-        <Link
-          href="/login"
-          className="font-semibold text-emerald-700 underline-offset-2 hover:underline"
-        >
-          {t.auth.register.login}
-        </Link>
-      </p>
+        <AuthFooterLink href="/login">{t.auth.register.hasAccount}</AuthFooterLink>
+      </AuthCard>
     </AuthPageLayout>
   );
 }

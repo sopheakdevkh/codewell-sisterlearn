@@ -1,19 +1,40 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { AuthPageLayout } from "@/components/auth-page-layout";
-import { BackToHomeLink } from "@/components/back-to-home-link";
+import {
+  AuthBrandRow,
+  AuthCard,
+  AuthCircleButton,
+  AuthErrorSlot,
+  AuthFieldWithAction,
+  AuthFooterLink,
+  AuthIdentityChip,
+  AuthStepTitle,
+  AuthUnderlineInput,
+} from "@/components/auth-ui";
 import { FlashBanner } from "@/components/flash-banner";
 import { PublicSiteFontScope } from "@/components/public-site-font-scope";
 import { useTranslation } from "@/components/language-provider";
 
+type Step = "email" | "password";
+
 export default function LoginPage() {
   const t = useTranslation();
+  const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const goToPassword = () => {
+    setError("");
+    if (!email.trim() || !email.includes("@")) {
+      setError(t.auth.login.emailRequired);
+      return;
+    }
+    setStep("password");
+  };
 
   const handleLogin = async () => {
     setLoading(true);
@@ -22,11 +43,10 @@ export default function LoginPage() {
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: email.trim(), password }),
     });
 
     const data = await res.json();
-
     setLoading(false);
 
     if (!res.ok) {
@@ -42,56 +62,92 @@ export default function LoginPage() {
     window.location.href = "/dashboard";
   };
 
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (step === "email") {
+      goToPassword();
+      return;
+    }
+    void handleLogin();
+  };
+
   return (
-    <AuthPageLayout>
+    <AuthPageLayout
+      portalTitle={t.auth.login.portalTitle}
+      welcomeText={t.auth.login.welcome}
+    >
       <PublicSiteFontScope />
-      <div className="mb-5">
-        <BackToHomeLink variant="text" />
-      </div>
-      <p className="text-sm font-medium text-emerald-700">{t.auth.login.eyebrow}</p>
-      <h1 className="mt-1 text-2xl font-bold text-gray-900">{t.auth.login.title}</h1>
-      <p className="mt-1 text-sm text-gray-500">{t.auth.login.description}</p>
+      <AuthCard>
+        <AuthBrandRow label={t.auth.login.brand} />
 
-      <div className="mt-5 space-y-3">
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="email"
-          placeholder={t.auth.login.email}
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <input
-          className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-neutral-900 outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20"
-          type="password"
-          placeholder={t.auth.login.password}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button
-          type="button"
-          className="w-full rounded-bl-xl rounded-tr-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:opacity-60"
-          onClick={handleLogin}
-          disabled={loading}
-        >
-          {loading ? t.auth.login.submitting : t.auth.login.submit}
-        </button>
-      </div>
+        {step === "email" ? (
+          <div key="email" className="auth-step-enter block w-full">
+            <AuthStepTitle>{t.auth.login.signIn}</AuthStepTitle>
+            <form className="mt-10 block w-full" onSubmit={onSubmit}>
+              <AuthFieldWithAction>
+                <AuthUnderlineInput
+                  label={t.auth.login.email}
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  autoFocus
+                  required
+                />
+                <AuthCircleButton
+                  label={t.auth.login.continue}
+                  onClick={goToPassword}
+                />
+              </AuthFieldWithAction>
+            </form>
+          </div>
+        ) : (
+          <div key="password" className="auth-step-enter block w-full">
+            <AuthIdentityChip
+              email={email.trim()}
+              onBack={() => {
+                setPassword("");
+                setError("");
+                setStep("email");
+              }}
+              backLabel={t.auth.login.back}
+            />
+            <AuthStepTitle>{t.auth.login.enterPassword}</AuthStepTitle>
+            <form className="mt-8 block w-full" onSubmit={onSubmit}>
+              <AuthFieldWithAction>
+                <AuthUnderlineInput
+                  label={t.auth.login.password}
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  autoFocus
+                  required
+                />
+                <AuthCircleButton
+                  label={loading ? t.auth.login.submitting : t.auth.login.submit}
+                  onClick={() => void handleLogin()}
+                  disabled={loading}
+                />
+              </AuthFieldWithAction>
+            </form>
+          </div>
+        )}
 
-      {error ? (
-        <FlashBanner variant="error" onDismiss={() => setError("")} className="mt-3 rounded-lg">
-          {error}
-        </FlashBanner>
-      ) : null}
+        {error ? (
+          <AuthErrorSlot>
+            <FlashBanner
+              variant="error"
+              onDismiss={() => setError("")}
+              className="rounded-lg"
+            >
+              {error}
+            </FlashBanner>
+          </AuthErrorSlot>
+        ) : null}
 
-      <p className="mt-4 text-center text-sm text-neutral-600">
-        {t.auth.login.newDonor}{" "}
-        <Link
-          href="/register"
-          className="font-semibold text-emerald-700 underline-offset-2 hover:underline"
-        >
-          {t.auth.login.register}
-        </Link>
-      </p>
+        <AuthFooterLink href="/register">{t.auth.login.newDonor}</AuthFooterLink>
+      </AuthCard>
     </AuthPageLayout>
   );
 }

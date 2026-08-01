@@ -198,76 +198,6 @@ export function SiteContentPanel({
 
   const sectionForm = useMemo(() => {
     switch (section) {
-      case "hero":
-        return (
-          <div className="grid gap-4">
-            <Field label="Eyebrow" value={draft.hero.eyebrow} onChange={(value) => updateDraft((c) => ({ ...c, hero: { ...c.hero, eyebrow: value } }))} />
-            <Field label="Title" value={draft.hero.title} onChange={(value) => updateDraft((c) => ({ ...c, hero: { ...c.hero, title: value } }))} />
-            <Field label="Description" value={draft.hero.description} onChange={(value) => updateDraft((c) => ({ ...c, hero: { ...c.hero, description: value } }))} multiline />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Donate button" value={draft.hero.donateNow} onChange={(value) => updateDraft((c) => ({ ...c, hero: { ...c.hero, donateNow: value } }))} />
-              <Field label="Learn more button" value={draft.hero.learnMore} onChange={(value) => updateDraft((c) => ({ ...c, hero: { ...c.hero, learnMore: value } }))} />
-            </div>
-            <div className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Hero slides</p>
-              {draft.hero.slides.map((slide, index) => (
-                <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-                  <p className="text-sm font-semibold text-slate-700">Slide {index + 1}</p>
-                  <ImageField
-                    label="Image"
-                    value={slide.src}
-                    uploadId={`hero-slide-${index}`}
-                    uploadingId={uploadingImageId}
-                    setUploadingId={setUploadingImageId}
-                    onUploadError={handleUploadError}
-                    previewClassName="aspect-[16/9] max-h-52 w-full"
-                    onChange={(value) =>
-                      updateDraft((c) => ({
-                        ...c,
-                        hero: {
-                          ...c.hero,
-                          slides: c.hero.slides.map((item, i) =>
-                            i === index ? { ...item, src: value } : item,
-                          ),
-                        },
-                      }))
-                    }
-                  />
-                  <Field
-                    label="Alt text"
-                    value={slide.alt}
-                    onChange={(value) =>
-                      updateDraft((c) => ({
-                        ...c,
-                        hero: {
-                          ...c.hero,
-                          slides: c.hero.slides.map((item, i) =>
-                            i === index ? { ...item, alt: value } : item,
-                          ),
-                        },
-                      }))
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        );
-      case "causes":
-        return (
-          <div className="grid gap-4">
-            <Field label="Eyebrow" value={draft.causes.eyebrow} onChange={(value) => updateDraft((c) => ({ ...c, causes: { ...c.causes, eyebrow: value } }))} />
-            <Field label="Title" value={draft.causes.title} onChange={(value) => updateDraft((c) => ({ ...c, causes: { ...c.causes, title: value } }))} />
-            <Field label="Description" value={draft.causes.description} onChange={(value) => updateDraft((c) => ({ ...c, causes: { ...c.causes, description: value } }))} multiline />
-            {draft.causes.cards.map((card, index) => (
-              <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-                <p className="text-sm font-semibold text-slate-700">Card {index + 1}</p>
-                <Field label="Title" value={card.title} onChange={(value) => updateDraft((c) => ({ ...c, causes: { ...c.causes, cards: c.causes.cards.map((item, i) => i === index ? { ...item, title: value } : item) } }))} />
-                <Field label="Body" value={card.body} onChange={(value) => updateDraft((c) => ({ ...c, causes: { ...c.causes, cards: c.causes.cards.map((item, i) => i === index ? { ...item, body: value } : item) } }))} multiline />
-              </div>
-            ))}
-          </div>
-        );
       case "aboutUs":
         return (
           <div className="grid gap-4">
@@ -318,18 +248,6 @@ export function SiteContentPanel({
             <Field label="Image alt" value={draft.hopeBanner.imageAlt} onChange={(value) => updateDraft((c) => ({ ...c, hopeBanner: { ...c.hopeBanner, imageAlt: value } }))} />
           </div>
         );
-      case "ourTeam":
-        return (
-          <div className="grid gap-4">
-            <Field label="Eyebrow" value={draft.ourTeam.eyebrow} onChange={(value) => updateDraft((c) => ({ ...c, ourTeam: { ...c.ourTeam, eyebrow: value } }))} />
-            <Field label="Title" value={draft.ourTeam.title} onChange={(value) => updateDraft((c) => ({ ...c, ourTeam: { ...c.ourTeam, title: value } }))} />
-            <Field label="Description" value={draft.ourTeam.description} onChange={(value) => updateDraft((c) => ({ ...c, ourTeam: { ...c.ourTeam, description: value } }))} multiline />
-            <Field label="Empty state" value={draft.ourTeam.empty} onChange={(value) => updateDraft((c) => ({ ...c, ourTeam: { ...c.ourTeam, empty: value } }))} multiline />
-            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              Add or edit individual team profiles in the admin <strong>Team → Members</strong> panel.
-            </p>
-          </div>
-        );
       case "cheerWall":
         return (
           <div className="grid gap-4">
@@ -348,31 +266,6 @@ export function SiteContentPanel({
             <Field label="Empty state" value={draft.communityPosts.empty} onChange={(value) => updateDraft((c) => ({ ...c, communityPosts: { ...c.communityPosts, empty: value } }))} multiline />
             <Field label="CTA label" value={draft.communityPosts.cta} onChange={(value) => updateDraft((c) => ({ ...c, communityPosts: { ...c.communityPosts, cta: value } }))} />
             <Field label="Login link text" value={draft.communityPosts.loginLink} onChange={(value) => updateDraft((c) => ({ ...c, communityPosts: { ...c.communityPosts, loginLink: value } }))} />
-          </div>
-        );
-      case "activity":
-        return (
-          <div className="grid gap-4">
-            <Field label="Eyebrow" value={draft.activity.eyebrow} onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, eyebrow: value } }))} />
-            <Field label="Title" value={draft.activity.title} onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, title: value } }))} />
-            <Field label="Description" value={draft.activity.description} onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, description: value } }))} multiline />
-            {draft.activity.cards.map((card, index) => (
-              <div key={index} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4">
-                <p className="text-sm font-semibold text-slate-700">Activity {index + 1}</p>
-                <Field label="Title" value={card.title} onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, cards: c.activity.cards.map((item, i) => i === index ? { ...item, title: value } : item) } }))} />
-                <Field label="Body" value={card.body} onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, cards: c.activity.cards.map((item, i) => i === index ? { ...item, body: value } : item) } }))} multiline />
-                <ImageField
-                  label="Image"
-                  value={card.imageSrc}
-                  uploadId={`activity-${index}`}
-                  uploadingId={uploadingImageId}
-                  setUploadingId={setUploadingImageId}
-                  onUploadError={handleUploadError}
-                  previewClassName="aspect-square max-h-48 w-full max-w-xs"
-                  onChange={(value) => updateDraft((c) => ({ ...c, activity: { ...c.activity, cards: c.activity.cards.map((item, i) => i === index ? { ...item, imageSrc: value } : item) } }))}
-                />
-              </div>
-            ))}
           </div>
         );
       case "footer":

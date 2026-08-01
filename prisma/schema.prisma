@@ -75,30 +75,6 @@ model SiteContent {
   updatedAt DateTime @updatedAt
 }
 
-model TeamMember {
-  id          Int      @id @default(autoincrement())
-  nameEn      String
-  nameKm      String
-  roleEn      String
-  roleKm      String
-  headlineEn  String   @default("")
-  headlineKm  String   @default("")
-  badgeEn     String   @default("")
-  badgeKm     String   @default("")
-  statusEn    String   @default("WMAD")
-  statusKm    String   @default("WMAD")
-  imageSrc    String
-  imageAlt    String   @default("")
-  accent      String   @default("emerald")
-  sortOrder   Int      @default(0)
-  isPublished Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([sortOrder])
-  @@index([isPublished])
-}
-
 model UserNotification {
   id          Int       @id @default(autoincrement())
   userId      Int

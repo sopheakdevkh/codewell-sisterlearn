@@ -16,14 +16,10 @@ import {
   IconRefresh,
   IconSearch,
   IconSiteAbout,
-  IconSiteActivity,
-  IconSiteCauses,
   IconSiteCheer,
   IconSiteDonors,
   IconSiteFooter,
-  IconSiteHero,
   IconSiteHope,
-  IconSiteOurTeam,
   IconTable,
   IconUsers,
 } from "@/components/admin/admin-icons";
@@ -81,15 +77,11 @@ const COMMUNITY_ITEMS: NavItem[] = [
 ];
 
 const SITE_CONTENT_ICONS: Record<SiteContentSectionId, ReactNode> = {
-  hero: <IconSiteHero className="h-[18px] w-[18px]" />,
-  causes: <IconSiteCauses className="h-[18px] w-[18px]" />,
   aboutUs: <IconSiteAbout className="h-[18px] w-[18px]" />,
   donors: <IconSiteDonors className="h-[18px] w-[18px]" />,
   hopeBanner: <IconSiteHope className="h-[18px] w-[18px]" />,
-  ourTeam: <IconSiteOurTeam className="h-[18px] w-[18px]" />,
   cheerWall: <IconSiteCheer className="h-[18px] w-[18px]" />,
   communityPosts: <IconPost className="h-[18px] w-[18px]" />,
-  activity: <IconSiteActivity className="h-[18px] w-[18px]" />,
   footer: <IconSiteFooter className="h-[18px] w-[18px]" />,
 };
 
@@ -98,14 +90,6 @@ const WEBSITE_ITEMS: NavItem[] = SITE_CONTENT_SECTIONS.map((section) => ({
   label: section.label,
   icon: SITE_CONTENT_ICONS[section.id],
 }));
-
-const TEAM_ITEMS: NavItem[] = [
-  {
-    id: "teamManagement",
-    label: "Members",
-    icon: <IconUsers className="h-[18px] w-[18px]" />,
-  },
-];
 
 type AdminLayoutProps = {
   adminName: string;
@@ -252,7 +236,7 @@ export function AdminLayout({
         className="flex shrink-0 items-center gap-3 px-2 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
-        <Image src="/logo-mobile.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+        <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
         <div>
           <p className="font-[family-name:var(--font-display)] text-base font-bold text-white">
             WMAD Donate
@@ -343,25 +327,6 @@ export function AdminLayout({
           </nav>
         </div>
 
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-            Team
-          </p>
-          <nav className="space-y-1">
-            {TEAM_ITEMS.map((item) => (
-              <NavButton
-                key={item.id}
-                item={item}
-                active={activePanel === item.id}
-                badge={0}
-                onClick={() => {
-                  onPanelChange(item.id);
-                  setMobileOpen(false);
-                }}
-              />
-            ))}
-          </nav>
-        </div>
         </div>
       </div>
 

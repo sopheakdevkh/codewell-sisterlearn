@@ -1,13 +1,19 @@
 "use client";
 
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { WmadBrandMark } from "@/components/wmad-brand-mark";
 import { AUTH_PAGE_BACKGROUND } from "@/lib/home-images";
 
 type AuthPageLayoutProps = {
   children: React.ReactNode;
+  portalTitle: string;
+  welcomeText: string;
 };
 
-export function AuthPageLayout({ children }: AuthPageLayoutProps) {
+export function AuthPageLayout({
+  children,
+  portalTitle,
+  welcomeText,
+}: AuthPageLayoutProps) {
   return (
     <main className="relative min-h-svh w-full max-w-full overflow-x-hidden">
       <div className="absolute inset-0" aria-hidden>
@@ -15,24 +21,31 @@ export function AuthPageLayout({ children }: AuthPageLayoutProps) {
         <img
           src={AUTH_PAGE_BACKGROUND.src}
           alt=""
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full scale-105 object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/55 via-emerald-900/82 to-emerald-900" />
-        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/35 via-transparent to-emerald-900/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/70 via-emerald-950/45 to-emerald-950/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/50 via-transparent to-black/20" />
       </div>
 
-      <div className="absolute right-4 top-4 z-20 md:right-6 md:top-6">
-        <LanguageSwitcher />
+      <div className="absolute left-4 top-4 z-20 sm:left-6 sm:top-6 md:left-8 md:top-8">
+        <WmadBrandMark tone="light" />
       </div>
 
-      <div className="relative z-10 grid min-h-svh w-full lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
-        <div className="hidden min-h-svh lg:block" aria-hidden />
+      {/*
+        Welcome copy shares the same left inset as the logo (left-4 / sm:left-6 / md:left-8).
+        Card stays toward the right. Fixed positions — no centered max-width column.
+      */}
+      <div className="absolute left-4 top-[7.5rem] z-10 w-[min(28rem,calc(100%-2rem))] text-left sm:left-6 sm:top-[8rem] sm:w-[min(30rem,calc(100%-3rem))] md:left-8 lg:top-1/2 lg:w-[min(32rem,42vw)] lg:-translate-y-1/2">
+        <p className="block font-[family-name:var(--font-display)] text-2xl font-bold leading-tight text-white [text-shadow:0_2px_18px_rgba(0,0,0,0.35)] sm:text-3xl lg:text-4xl xl:text-5xl">
+          {portalTitle}
+        </p>
+        <p className="mt-2 block text-sm text-emerald-50/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.35)] sm:mt-3 sm:text-base lg:text-lg">
+          {welcomeText}
+        </p>
+      </div>
 
-        <div className="flex min-h-svh items-center justify-center px-6 py-10 lg:justify-start lg:px-10 lg:py-12 xl:px-14">
-          <div className="w-full max-w-md rounded-bl-[2.75rem] rounded-tr-2xl border border-white/20 bg-white/95 p-6 shadow-2xl shadow-emerald-950/30 backdrop-blur-sm sm:p-8">
-            {children}
-          </div>
-        </div>
+      <div className="absolute bottom-10 left-1/2 z-10 w-[min(360px,calc(100%-2rem))] -translate-x-1/2 sm:bottom-12 lg:bottom-auto lg:left-[58%] lg:top-1/2 lg:w-[360px] lg:-translate-x-0 lg:-translate-y-1/2 xl:left-[60%] xl:w-[380px]">
+        {children}
       </div>
     </main>
   );

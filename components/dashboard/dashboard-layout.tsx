@@ -216,7 +216,7 @@ export function DashboardLayout({
         className="flex shrink-0 items-center gap-3 px-2 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
-        <Image src="/logo-mobile.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+        <Image src="/logo.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
         <div>
           <p className="font-[family-name:var(--font-display)] text-base font-bold text-white">
             WMAD Donate

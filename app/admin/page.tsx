@@ -4,8 +4,6 @@ import { Prisma } from "@prisma/client";
 import { AdminWorkspace } from "@/components/admin-workspace";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { findCommunityPostsForFeed, serializeCommunityPost } from "@/lib/community-posts-db";
-import { getAllSiteContent } from "@/lib/site-content-db";
 
 async function loadProfileImagesByUserIds(ids: number[]) {
   const unique = [...new Set(ids.filter((id) => Number.isFinite(id)))];
@@ -22,14 +20,14 @@ export default async function AdminPage() {
   const token = (await cookies()).get("token")?.value;
 
   if (!token) {
-    redirect("/login");
+    redirect("/");
   }
 
   let payload;
   try {
     payload = verifyToken(token);
   } catch {
-    redirect("/login");
+    redirect("/");
   }
 
   if (payload.role !== "ADMIN") {
@@ -97,10 +95,6 @@ export default async function AdminPage() {
     },
   }));
 
-  const communityPostsRaw = await findCommunityPostsForFeed(48);
-  const communityPosts = communityPostsRaw.map(serializeCommunityPost);
-  const siteContent = await getAllSiteContent();
-
   return (
     <AdminWorkspace
         adminId={adminUser?.id ?? payload.id}
@@ -119,8 +113,6 @@ export default async function AdminPage() {
           createdAt: m.createdAt.toISOString(),
         }))}
         memberUsers={memberUsers}
-        communityPosts={communityPosts}
-        initialSiteContent={siteContent}
       />
   );
 }

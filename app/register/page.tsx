@@ -5,6 +5,7 @@ import { AuthPageLayout } from "@/components/auth-page-layout";
 import {
   AuthBrandRow,
   AuthCard,
+  AuthCardBody,
   AuthCircleButton,
   AuthErrorSlot,
   AuthFieldWithAction,
@@ -95,82 +96,90 @@ export default function RegisterPage() {
     >
       <PublicSiteFontScope />
       <AuthCard>
-        <AuthBrandRow label={t.auth.register.brand} />
-
         {step === "email" ? (
-          <div key="email" className="auth-step-enter block w-full">
-            <AuthStepTitle>{t.auth.register.signUp}</AuthStepTitle>
-            <form className="mt-10 block w-full" onSubmit={onSubmit}>
-              <AuthFieldWithAction>
-                <AuthUnderlineInput
-                  label={t.auth.register.email}
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  autoFocus
-                  required
-                />
-                <AuthCircleButton
-                  label={t.auth.register.continue}
-                  onClick={goToDetails}
-                />
-              </AuthFieldWithAction>
-            </form>
-          </div>
+          <AuthBrandRow label={t.auth.register.brand} />
         ) : (
-          <div key="details" className="auth-step-enter block w-full">
-            <AuthIdentityChip
-              email={email.trim()}
-              onBack={() => {
-                setError("");
-                setStep("email");
-              }}
-              backLabel={t.auth.register.back}
-            />
-            <AuthStepTitle>{t.auth.register.yourDetails}</AuthStepTitle>
-            <AuthFormStack>
-              <form className="block w-full" onSubmit={onSubmit}>
-                <AuthUnderlineInput
-                  label={t.auth.register.name}
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  autoComplete="name"
-                  autoFocus
-                  required
-                />
-                <AuthUnderlineInput
-                  label={t.auth.register.password}
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  required
-                  minLength={6}
-                />
+          <div className="hidden lg:block">
+            <AuthBrandRow label={t.auth.register.brand} />
+          </div>
+        )}
+
+        <AuthCardBody>
+          {step === "email" ? (
+            <div key="email" className="auth-step-enter block w-full">
+              <AuthStepTitle>{t.auth.register.signUp}</AuthStepTitle>
+              <form className="mt-10 block w-full" onSubmit={onSubmit}>
                 <AuthFieldWithAction>
                   <AuthUnderlineInput
-                    label={t.auth.register.major}
-                    type="text"
-                    value={major}
-                    onChange={(e) => setMajor(e.target.value)}
-                    autoComplete="organization-title"
+                    label={t.auth.register.email}
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    autoFocus
+                    required
                   />
                   <AuthCircleButton
-                    label={
-                      loading
-                        ? t.auth.register.submitting
-                        : t.auth.register.submit
-                    }
-                    onClick={() => void handleRegister()}
-                    disabled={loading}
+                    label={t.auth.register.continue}
+                    onClick={goToDetails}
                   />
                 </AuthFieldWithAction>
               </form>
-            </AuthFormStack>
-          </div>
-        )}
+            </div>
+          ) : (
+            <div key="details" className="auth-step-enter block w-full">
+              <AuthIdentityChip
+                email={email.trim()}
+                onBack={() => {
+                  setError("");
+                  setStep("email");
+                }}
+                backLabel={t.auth.register.back}
+              />
+              <AuthStepTitle compact>{t.auth.register.yourDetails}</AuthStepTitle>
+              <AuthFormStack>
+                <form className="block w-full space-y-1" onSubmit={onSubmit}>
+                  <AuthUnderlineInput
+                    label={t.auth.register.name}
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    autoFocus
+                    required
+                  />
+                  <AuthUnderlineInput
+                    label={t.auth.register.password}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="new-password"
+                    required
+                    minLength={6}
+                  />
+                  <AuthFieldWithAction>
+                    <AuthUnderlineInput
+                      label={t.auth.register.major}
+                      type="text"
+                      value={major}
+                      onChange={(e) => setMajor(e.target.value)}
+                      autoComplete="organization-title"
+                    />
+                    <AuthCircleButton
+                      label={
+                        loading
+                          ? t.auth.register.submitting
+                          : t.auth.register.submit
+                      }
+                      onClick={() => void handleRegister()}
+                      disabled={loading}
+                    />
+                  </AuthFieldWithAction>
+                </form>
+              </AuthFormStack>
+            </div>
+          )}
+        </AuthCardBody>
 
         {error ? (
           <AuthErrorSlot>
@@ -184,7 +193,13 @@ export default function RegisterPage() {
           </AuthErrorSlot>
         ) : null}
 
-        <AuthFooterLink href="/login">{t.auth.register.hasAccount}</AuthFooterLink>
+        {step === "email" ? (
+          <AuthFooterLink href="/">{t.auth.register.hasAccount}</AuthFooterLink>
+        ) : (
+          <div className="mt-auto hidden shrink-0 lg:block">
+            <AuthFooterLink href="/">{t.auth.register.hasAccount}</AuthFooterLink>
+          </div>
+        )}
       </AuthCard>
     </AuthPageLayout>
   );

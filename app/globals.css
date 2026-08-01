@@ -4,51 +4,6 @@
   html {
     scroll-behavior: smooth;
   }
-
-  .hero-slide-ken-burns {
-    animation: hero-ken-burns 7s ease-out forwards;
-  }
-}
-
-@keyframes hero-ken-burns {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-
-.warm-wishes-scroll {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  contain: inline-size;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(16 185 129 / 0.45) transparent;
-}
-
-.warm-wishes-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-
-.warm-wishes-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.warm-wishes-scroll::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: rgb(16 185 129 / 0.45);
-}
-
-.warm-wishes-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgb(16 185 129 / 0.65);
 }
 
 @keyframes auth-card-in {
@@ -136,7 +91,6 @@ body {
 
 html[data-locale="km"][data-site="public"] {
   --font-display: var(--font-battambang);
-  --font-section-title: var(--font-battambang);
 }
 
 html[data-locale="km"][data-site="public"],

@@ -15,7 +15,7 @@ import {
   adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
-import { DonationTrendChart, MiniDonationBars, TrackingBarChart } from "@/components/admin/admin-charts";
+import { DonationTrendChart, MiniDonationBars, TrackingBarChart, TrackingPieChart } from "@/components/admin/admin-charts";
 import type { BarChartPoint } from "@/components/admin/admin-charts";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 
@@ -199,7 +199,7 @@ export function AdminOverview({
           data={paymentTypeBars}
           emptyMessage="No payment method data yet."
         />
-        <TrackingBarChart
+        <TrackingPieChart
           title="Donation Status (count)"
           data={statusCountBars}
           emptyMessage="No donation records yet."

@@ -1,7 +1,7 @@
 import { en } from "@/lib/i18n/en";
 import { km } from "@/lib/i18n/km";
 import type { Locale } from "@/lib/i18n/types";
-import { HERO_SLIDES, HOPE_BANNER_IMAGE } from "@/lib/home-images";
+import { AUTH_PAGE_BACKGROUND } from "@/lib/home-images";
 
 export type SiteContentData = {
   aboutUs: {
@@ -111,8 +111,8 @@ export function buildDefaultSiteContent(locale: Locale): SiteContentData {
       subtitle: dict.aboutUs.subtitle,
       paragraph1: dict.aboutUs.paragraph1,
       paragraph2: dict.aboutUs.paragraph2,
-      imageSrc: HERO_SLIDES[0].src,
-      imageAlt: HERO_SLIDES[0].alt,
+      imageSrc: AUTH_PAGE_BACKGROUND.src,
+      imageAlt: AUTH_PAGE_BACKGROUND.alt,
     },
     donors: {
       eyebrow: dict.donors.eyebrow,
@@ -125,8 +125,8 @@ export function buildDefaultSiteContent(locale: Locale): SiteContentData {
       ariaLabel: dict.hopeBanner.ariaLabel,
       title: dict.hopeBanner.title,
       quote: dict.hopeBanner.quote,
-      imageSrc: HOPE_BANNER_IMAGE.src,
-      imageAlt: HOPE_BANNER_IMAGE.alt,
+      imageSrc: AUTH_PAGE_BACKGROUND.src,
+      imageAlt: AUTH_PAGE_BACKGROUND.alt,
     },
     cheerWall: {
       eyebrow: dict.cheerWall.eyebrow,

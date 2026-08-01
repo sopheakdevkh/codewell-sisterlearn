@@ -3,21 +3,19 @@ import { redirect } from "next/navigation";
 import { AuthPayload, verifyToken } from "@/lib/auth";
 import { DashboardWorkspace } from "@/components/dashboard-workspace";
 import { prisma } from "@/lib/prisma";
-import { findWarmWishesForUser } from "@/lib/warm-wishes-db";
-import { findCommunityPostsForUser, serializeCommunityPost } from "@/lib/community-posts-db";
 
 export default async function DashboardPage() {
   const token = (await cookies()).get("token")?.value;
 
   if (!token) {
-    redirect("/login");
+    redirect("/");
   }
 
   let payload: AuthPayload;
   try {
     payload = verifyToken(token);
   } catch {
-    redirect("/login");
+    redirect("/");
   }
 
   const user = await prisma.user.findUnique({
@@ -30,28 +28,12 @@ export default async function DashboardPage() {
   });
 
   if (!user) {
-    redirect("/login");
+    redirect("/");
   }
 
   if (user.status !== "APPROVED") {
-    redirect("/login");
+    redirect("/");
   }
-
-  const warmWishesRaw = await findWarmWishesForUser(user.id, 48);
-  const warmWishes = warmWishesRaw.map((w) => ({
-    id: w.id,
-    message: w.message,
-    createdAt: w.createdAt.toISOString(),
-    user: {
-      id: w.user.id,
-      name: w.user.name,
-      major: w.user.major,
-      profileImage: w.user.profileImage,
-    },
-  }));
-
-  const communityPostsRaw = await findCommunityPostsForUser(user.id, 48);
-  const communityPosts = communityPostsRaw.map(serializeCommunityPost);
 
   return (
     <main className="h-screen w-full max-w-full overflow-hidden bg-[#f4f6f8]">
@@ -73,8 +55,6 @@ export default async function DashboardPage() {
           note: d.note,
           createdAt: d.createdAt.toISOString(),
         }))}
-        warmWishes={warmWishes}
-        communityPosts={communityPosts}
       />
     </main>
   );

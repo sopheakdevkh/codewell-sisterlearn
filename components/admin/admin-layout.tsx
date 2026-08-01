@@ -12,21 +12,14 @@ import {
   IconLogout,
   IconMenu,
   IconPlus,
-  IconPost,
   IconRefresh,
   IconSearch,
-  IconSiteAbout,
-  IconSiteCheer,
-  IconSiteDonors,
-  IconSiteFooter,
-  IconSiteHope,
   IconTable,
   IconUsers,
 } from "@/components/admin/admin-icons";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 import { FlashBanner } from "@/components/flash-banner";
 import type { AdminSearchResult } from "@/lib/admin-search";
-import { SITE_CONTENT_SECTIONS, type SiteContentSectionId } from "@/lib/site-content";
 
 type NavItem = {
   id: AdminPanel;
@@ -65,31 +58,11 @@ const REPORT_ITEMS: NavItem[] = [
 
 const COMMUNITY_ITEMS: NavItem[] = [
   {
-    id: "communityPosts",
-    label: "Posts",
-    icon: <IconPost className="h-[18px] w-[18px]" />,
-  },
-  {
     id: "memberMessaging",
     label: "Messages",
     icon: <IconBell className="h-[18px] w-[18px]" />,
   },
 ];
-
-const SITE_CONTENT_ICONS: Record<SiteContentSectionId, ReactNode> = {
-  aboutUs: <IconSiteAbout className="h-[18px] w-[18px]" />,
-  donors: <IconSiteDonors className="h-[18px] w-[18px]" />,
-  hopeBanner: <IconSiteHope className="h-[18px] w-[18px]" />,
-  cheerWall: <IconSiteCheer className="h-[18px] w-[18px]" />,
-  communityPosts: <IconPost className="h-[18px] w-[18px]" />,
-  footer: <IconSiteFooter className="h-[18px] w-[18px]" />,
-};
-
-const WEBSITE_ITEMS: NavItem[] = SITE_CONTENT_SECTIONS.map((section) => ({
-  id: section.panel,
-  label: section.label,
-  icon: SITE_CONTENT_ICONS[section.id],
-}));
 
 type AdminLayoutProps = {
   adminName: string;
@@ -293,26 +266,6 @@ export function AdminLayout({
           </p>
           <nav className="space-y-1">
             {COMMUNITY_ITEMS.map((item) => (
-              <NavButton
-                key={item.id}
-                item={item}
-                active={activePanel === item.id}
-                badge={0}
-                onClick={() => {
-                  onPanelChange(item.id);
-                  setMobileOpen(false);
-                }}
-              />
-            ))}
-          </nav>
-        </div>
-
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-            Website
-          </p>
-          <nav className="space-y-1">
-            {WEBSITE_ITEMS.map((item) => (
               <NavButton
                 key={item.id}
                 item={item}

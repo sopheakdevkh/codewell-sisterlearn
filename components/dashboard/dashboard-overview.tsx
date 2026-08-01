@@ -10,7 +10,11 @@ import {
   adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
-import { TrackingBarChart } from "@/components/admin/admin-charts";
+import {
+  DonationTrendChart,
+  TrackingBarChart,
+  TrackingPieChart,
+} from "@/components/admin/admin-charts";
 import type { BarChartPoint } from "@/components/admin/admin-charts";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
 
@@ -22,8 +26,12 @@ type DashboardOverviewProps = {
   monthlyAmountBars: BarChartPoint[];
   paymentTypeBars: BarChartPoint[];
   statusCountBars: BarChartPoint[];
-  trendData: Array<{ id: number; amount: number }>;
-  trendMax: number;
+  monthlyReport: Array<{
+    monthKey: string;
+    totalAmount: number;
+    donationCount: number;
+  }>;
+  recentGiftBars: BarChartPoint[];
   recentDonations: DashboardDonationItem[];
   onNavigate: (panel: DashboardPanel) => void;
 };
@@ -36,8 +44,8 @@ export function DashboardOverview({
   monthlyAmountBars,
   paymentTypeBars,
   statusCountBars,
-  trendData,
-  trendMax,
+  monthlyReport,
+  recentGiftBars,
   recentDonations,
   onNavigate,
 }: DashboardOverviewProps) {
@@ -70,6 +78,45 @@ export function DashboardOverview({
         />
       </section>
 
+      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <AdminCard padding="lg" className="min-w-0">
+          <div className="mb-6">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-900">
+              Giving Dynamics
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Your approved donation totals and counts by month
+            </p>
+          </div>
+          <DonationTrendChart data={monthlyReport} />
+        </AdminCard>
+
+        <AdminCard className="flex flex-col">
+          <p className="text-sm font-medium text-slate-500">Your impact</p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-slate-900">
+            $
+            {total.toLocaleString(undefined, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">Total approved giving</p>
+          {pendingCount > 0 ? (
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              {pendingCount} request{pendingCount === 1 ? "" : "s"} awaiting
+              approval.
+            </div>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => onNavigate("donate")}
+            className={`${adminPrimaryBtnClass} mt-auto w-full pt-6`}
+          >
+            Submit New Donation
+          </button>
+        </AdminCard>
+      </section>
+
       <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <TrackingBarChart
           title="Monthly Giving ($)"
@@ -83,62 +130,30 @@ export function DashboardOverview({
           data={paymentTypeBars}
           emptyMessage="No payment method data yet."
         />
-        <TrackingBarChart
+        <TrackingPieChart
           title="Your Donation Status (count)"
           data={statusCountBars}
           emptyMessage="No donation records yet."
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <AdminCard padding="lg">
-          <AdminSectionHeader
-            title="Recent Gift Amounts"
-            description="Your latest approved donation amounts"
-          />
-          <div className="flex h-44 items-end gap-2 rounded-2xl border border-slate-200/70 bg-slate-50/80 p-4">
-            {trendData.length === 0 ? (
-              <p className="w-full text-center text-sm text-slate-500">No trend data yet.</p>
-            ) : (
-              trendData.map((donation) => (
-                <div key={donation.id} className="flex flex-1 flex-col items-center gap-2">
-                  <div
-                    className="w-full max-w-[2.5rem] rounded-t-lg bg-gradient-to-t from-emerald-600 to-emerald-400 transition hover:opacity-90"
-                    style={{ height: `${Math.max(14, (donation.amount / trendMax) * 100)}%` }}
-                    title={`$${donation.amount.toFixed(2)}`}
-                  />
-                  <span className="text-[10px] font-medium text-slate-400">
-                    ${donation.amount >= 1000 ? `${(donation.amount / 1000).toFixed(1)}k` : donation.amount.toFixed(0)}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </AdminCard>
-
-        <AdminCard className="flex flex-col">
-          <p className="text-sm font-medium text-slate-500">Your impact</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-slate-900">
-            ${total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">Total approved giving</p>
-          {pendingCount > 0 ? (
-            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              {pendingCount} request{pendingCount === 1 ? "" : "s"} awaiting approval.
-            </div>
-          ) : null}
-          <button type="button" onClick={() => onNavigate("donate")} className={`${adminPrimaryBtnClass} mt-auto w-full pt-6`}>
-            Submit New Donation
-          </button>
-        </AdminCard>
-      </section>
+      <TrackingBarChart
+        title="Recent Gift Amounts ($)"
+        unit="$"
+        data={recentGiftBars}
+        emptyMessage="No recent gifts yet."
+      />
 
       <AdminCard padding="lg">
         <AdminSectionHeader
           title="Recent Activity"
           description="Your latest donation records and requests."
           action={
-            <button type="button" onClick={() => onNavigate("history")} className={adminSecondaryBtnClass}>
+            <button
+              type="button"
+              onClick={() => onNavigate("history")}
+              className={adminSecondaryBtnClass}
+            >
               View all
             </button>
           }

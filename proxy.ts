@@ -5,7 +5,7 @@ export function proxy(req: NextRequest) {
   const role = req.cookies.get("role")?.value;
 
   if (!token) {
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(new URL("/", req.url));
   }
 
   if (req.nextUrl.pathname.startsWith("/admin") && role !== "ADMIN") {

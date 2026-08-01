@@ -8,25 +8,37 @@ import {
 } from "react";
 import Link from "next/link";
 
-/** Fixed portrait card — WMAD asymmetric corners, height does not shrink/grow with content. */
+/**
+ * Desktop: fixed-height white asymmetric card; CTA can hang outside the right edge.
+ * Mobile: bordered transparent shell; body scrolls so fields never collide with footer.
+ */
 export function AuthCard({ children }: { children: ReactNode }) {
   return (
-    <div className="auth-card-enter relative mx-auto h-[520px] w-[320px] max-w-full sm:h-[560px] sm:w-[340px]">
-      <div className="relative h-full w-full overflow-visible rounded-bl-[2.75rem] rounded-tr-2xl rounded-tl-none rounded-br-none bg-white shadow-[0_24px_60px_-20px_rgba(6,78,59,0.45)]">
-        <div className="absolute inset-x-0 top-0 h-[3px] rounded-tr-2xl bg-emerald-500" />
-        <div className="relative h-full w-full px-8 pb-8 pt-9">{children}</div>
+    <div className="auth-card-enter relative mx-auto h-[min(560px,calc(100dvh-5.5rem))] w-full max-w-[360px] overflow-visible sm:h-[min(560px,calc(100dvh-5rem))] sm:w-[340px] lg:h-[560px] lg:w-[340px] xl:w-[360px]">
+      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-bl-[2.75rem] rounded-tr-2xl rounded-tl-none rounded-br-none border border-white/45 bg-transparent px-6 pb-5 pt-7 shadow-[0_12px_40px_-18px_rgba(0,0,0,0.45)] lg:overflow-visible lg:border-0 lg:bg-white lg:px-8 lg:pb-8 lg:pt-9 lg:shadow-[0_24px_60px_-20px_rgba(6,78,59,0.45)]">
+        <div className="absolute inset-x-0 top-0 z-10 h-[3px] rounded-tr-2xl bg-emerald-500" />
+        {children}
       </div>
+    </div>
+  );
+}
+
+/** Scrollable on mobile; overflow visible on desktop so the circle CTA can hang off the card. */
+export function AuthCardBody({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+      <div className="pb-2 lg:pb-0">{children}</div>
     </div>
   );
 }
 
 export function AuthBrandRow({ label = "WMAD" }: { label?: string }) {
   return (
-    <div className="relative h-9 w-full">
-      <span className="absolute left-0 top-0 h-9 w-9 rounded-md bg-emerald-50 ring-1 ring-emerald-100">
+    <div className="relative mb-2 h-9 w-full shrink-0">
+      <span className="absolute left-0 top-0 h-9 w-9 rounded-md bg-white/15 ring-1 ring-white/25 backdrop-blur-sm lg:bg-emerald-50 lg:ring-emerald-100 lg:backdrop-blur-none">
         <svg
           viewBox="0 0 24 24"
-          className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-emerald-700"
+          className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-emerald-200 lg:text-emerald-700"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.75"
@@ -37,7 +49,7 @@ export function AuthBrandRow({ label = "WMAD" }: { label?: string }) {
           <circle cx="12" cy="16" r="1.25" fill="currentColor" stroke="none" />
         </svg>
       </span>
-      <span className="absolute left-11 top-1/2 -translate-y-1/2 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-slate-900">
+      <span className="absolute left-11 top-1/2 -translate-y-1/2 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.35)] lg:text-slate-900 lg:[text-shadow:none]">
         {label}
       </span>
     </div>
@@ -63,7 +75,7 @@ export function AuthUnderlineInput({
       <input
         id={inputId}
         placeholder={label}
-        className={`box-border block h-11 w-full border-0 border-b-2 border-emerald-500 bg-transparent px-0 text-[15px] leading-normal text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 ${className}`}
+        className={`box-border block h-12 w-full border-0 border-b-2 border-emerald-400 bg-transparent px-0 text-base leading-normal text-white outline-none transition placeholder:text-white/55 focus:border-emerald-300 lg:h-11 lg:border-emerald-500 lg:text-[15px] lg:text-slate-900 lg:placeholder:text-slate-400 lg:focus:border-emerald-600 ${className}`}
         {...props}
       />
     </label>
@@ -85,7 +97,7 @@ export function AuthCircleButton({
       type="button"
       aria-label={label}
       disabled={disabled}
-      className={`absolute right-[-18px] top-[2px] z-10 h-12 w-12 rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-600/35 transition duration-300 hover:scale-105 hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:scale-100 disabled:opacity-55 sm:right-[-22px] sm:h-14 sm:w-14 ${className}`}
+      className={`absolute right-0 top-1/2 z-10 h-12 w-12 -translate-y-1/2 rounded-full bg-emerald-500 text-white shadow-lg shadow-emerald-950/40 transition duration-300 hover:scale-105 hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 disabled:scale-100 disabled:opacity-55 sm:h-14 sm:w-14 lg:right-[-22px] lg:top-[2px] lg:h-14 lg:w-14 lg:translate-y-0 lg:shadow-emerald-600/35 ${className}`}
       {...props}
     >
       <svg
@@ -103,12 +115,26 @@ export function AuthCircleButton({
 }
 
 export function AuthFieldWithAction({ children }: { children: ReactNode }) {
-  return <div className="relative block w-full pr-12 sm:pr-14">{children}</div>;
+  return (
+    <div className="relative mb-1 block w-full pr-16 sm:pr-[4.5rem] lg:pr-2">
+      {children}
+    </div>
+  );
 }
 
-export function AuthStepTitle({ children }: { children: ReactNode }) {
+export function AuthStepTitle({
+  children,
+  compact,
+}: {
+  children: ReactNode;
+  compact?: boolean;
+}) {
   return (
-    <h1 className="mt-8 mb-0 block w-full font-[family-name:var(--font-display)] text-[1.75rem] font-bold leading-tight tracking-tight text-slate-900">
+    <h1
+      className={`mb-0 block w-full font-[family-name:var(--font-display)] text-[1.7rem] font-bold leading-tight tracking-tight text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.35)] lg:text-[1.75rem] lg:text-slate-900 lg:[text-shadow:none] ${
+        compact ? "mt-4" : "mt-6 lg:mt-8"
+      }`}
+    >
       {children}
     </h1>
   );
@@ -124,12 +150,12 @@ export function AuthIdentityChip({
   backLabel: string;
 }) {
   return (
-    <div className="relative mt-6 h-9 w-full">
+    <div className="relative mt-1 h-9 w-full lg:mt-6">
       <button
         type="button"
         onClick={onBack}
         aria-label={backLabel}
-        className="absolute left-0 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+        className="absolute left-0 top-1/2 h-8 w-8 -translate-y-1/2 rounded-full text-white/80 transition hover:bg-white/10 hover:text-white lg:text-slate-500 lg:hover:bg-slate-100 lg:hover:text-slate-800"
       >
         <svg
           viewBox="0 0 24 24"
@@ -142,11 +168,11 @@ export function AuthIdentityChip({
           <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <div className="absolute left-9 top-0 right-0 h-9 overflow-hidden rounded-full bg-slate-50 ring-1 ring-slate-200/80">
-        <span className="absolute left-2 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-emerald-100">
+      <div className="absolute left-9 top-0 right-0 h-9 overflow-hidden rounded-full bg-white/12 ring-1 ring-white/20 backdrop-blur-sm lg:bg-slate-50 lg:ring-slate-200/80 lg:backdrop-blur-none">
+        <span className="absolute left-2 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-emerald-400/25 lg:bg-emerald-100">
           <svg
             viewBox="0 0 24 24"
-            className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 text-emerald-700"
+            className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 text-emerald-200 lg:text-emerald-700"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.75"
@@ -156,7 +182,7 @@ export function AuthIdentityChip({
             <path d="M5.5 19c1.2-3 3.5-4.5 6.5-4.5s5.3 1.5 6.5 4.5" strokeLinecap="round" />
           </svg>
         </span>
-        <span className="absolute left-10 right-3 top-1/2 -translate-y-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium leading-none text-slate-700">
+        <span className="absolute left-10 right-3 top-1/2 -translate-y-1/2 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium leading-none text-white/90 lg:text-slate-700">
           {email}
         </span>
       </div>
@@ -164,7 +190,6 @@ export function AuthIdentityChip({
   );
 }
 
-/** Footer pinned to bottom of the fixed-height card. */
 export function AuthFooterLink({
   children,
   href,
@@ -173,10 +198,10 @@ export function AuthFooterLink({
   href: string;
 }) {
   return (
-    <p className="absolute bottom-8 left-8 right-8 m-0 block text-center text-sm text-slate-500">
+    <p className="relative mt-auto mb-0 w-full shrink-0 border-t border-white/15 pt-4 text-center text-sm text-white/70 lg:border-t-0 lg:pt-6 lg:text-slate-500">
       <Link
         href={href}
-        className="font-medium text-slate-500 underline decoration-slate-300 underline-offset-4 transition hover:text-emerald-700 hover:decoration-emerald-400"
+        className="font-medium text-white/85 underline decoration-white/35 underline-offset-4 transition hover:text-white hover:decoration-emerald-300 lg:text-slate-500 lg:decoration-slate-300 lg:hover:text-emerald-700 lg:hover:decoration-emerald-400"
       >
         {children}
       </Link>
@@ -185,10 +210,9 @@ export function AuthFooterLink({
 }
 
 export function AuthFormStack({ children }: { children: ReactNode }) {
-  return <div className="mt-8 block w-full">{children}</div>;
+  return <div className="mt-6 block w-full lg:mt-8">{children}</div>;
 }
 
-/** Error banner area that sits above the pinned footer. */
 export function AuthErrorSlot({ children }: { children: ReactNode }) {
-  return <div className="absolute bottom-16 left-8 right-8">{children}</div>;
+  return <div className="relative mt-3 w-full shrink-0">{children}</div>;
 }

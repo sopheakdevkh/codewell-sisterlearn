@@ -24,13 +24,8 @@ import { runBottomSheetEnter } from "@/lib/bottom-sheet";
 import { buildAdminSearchResults } from "@/lib/admin-search";
 import { buildDonationChartMetrics } from "@/lib/donation-chart-data";
 import type { ActionFlashHandler } from "@/lib/action-flash";
-import { CommunityPostsPanel } from "@/components/community-posts-panel";
-import type { CommunityPostItem } from "@/components/community-posts-types";
 import { DashboardProfileSection } from "@/components/dashboard-profile-section";
-import { SiteContentPanel } from "@/components/admin/site-content-panel";
 import { MemberMessagingPanel } from "@/components/admin/member-messaging-panel";
-import type { SiteContentByLocale } from "@/lib/site-content";
-import { SITE_CONTENT_SECTIONS } from "@/lib/site-content";
 
 type MemberUser = {
   id: number;
@@ -77,8 +72,6 @@ type AdminWorkspaceProps = {
   allDonations: CatalogDonation[];
   memberManagementList: MemberManagementRow[];
   memberUsers: MemberUser[];
-  communityPosts: CommunityPostItem[];
-  initialSiteContent: SiteContentByLocale;
 };
 
 type DonationMgmtSheet =
@@ -101,8 +94,6 @@ export function AdminWorkspace({
   allDonations: initialAllDonations,
   memberManagementList: initialMemberManagementList,
   memberUsers,
-  communityPosts: initialCommunityPosts,
-  initialSiteContent,
 }: AdminWorkspaceProps) {
   const [activePanel, setActivePanel] = useState<AdminPanel>("overview");
   const [adminDisplayName, setAdminDisplayName] = useState(adminName);
@@ -147,7 +138,6 @@ export function AdminWorkspace({
   const [memberDeleteSheetUserId, setMemberDeleteSheetUserId] = useState<number | null>(null);
   const [memberDeleteSheetEntered, setMemberDeleteSheetEntered] = useState(false);
   const [memberDeleteFormError, setMemberDeleteFormError] = useState("");
-  const [siteContentDraft, setSiteContentDraft] = useState(initialSiteContent);
 
   const [donationMgmtSheet, setDonationMgmtSheet] = useState<DonationMgmtSheet>(null);
   const [donationMgmtSheetEntered, setDonationMgmtSheetEntered] = useState(false);
@@ -1082,23 +1072,6 @@ export function AdminWorkspace({
               </div>
             </AdminPanelSection>
 
-            <AdminPanelSection show={activePanel === "communityPosts"}>
-              <CommunityPostsPanel
-                key={initialCommunityPosts.map((p) => `${p.id}:${p.updatedAt}`).join("|") || "empty"}
-                initialPosts={initialCommunityPosts}
-                currentUser={{
-                  id: adminId,
-                  name: adminDisplayName,
-                  profileImage: adminDisplayProfileImage,
-                  role: "ADMIN",
-                }}
-                embedded
-                title="Community posts"
-                description="Share announcements, event photos, and updates. Admins and approved members can post to the public feed."
-                onActionFlash={handleActionFlash}
-              />
-            </AdminPanelSection>
-
             <AdminPanelSection show={activePanel === "memberMessaging"}>
               <MemberMessagingPanel
                 memberUsers={memberUsers.map((member) => ({
@@ -1109,16 +1082,6 @@ export function AdminWorkspace({
               />
             </AdminPanelSection>
 
-            {SITE_CONTENT_SECTIONS.map((section) => (
-              <AdminPanelSection key={section.panel} show={activePanel === section.panel}>
-                <SiteContentPanel
-                  section={section.id}
-                  contentByLocale={siteContentDraft}
-                  onContentChange={setSiteContentDraft}
-                />
-              </AdminPanelSection>
-            ))}
-
             <AdminPanelSection show={activePanel === "profile"}>
               <DashboardProfileSection
                 key={`${adminDisplayName}:${adminMajor ?? ""}:${adminDisplayProfileImage ?? ""}`}
@@ -1127,7 +1090,7 @@ export function AdminWorkspace({
                 initialMajor={adminMajor}
                 initialProfileImage={adminDisplayProfileImage}
                 embedded
-                description="Update your display name, title, and photo for the admin console and community posts."
+                description="Update your display name, title, and photo for the admin console."
                 onProfileUpdated={(profile) => {
                   setAdminDisplayName(profile.name);
                   setAdminDisplayProfileImage(profile.profileImage);

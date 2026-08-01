@@ -1,1 +1,1 @@
-export type DashboardPanel = "overview" | "donate" | "history" | "profile" | "cheerWall" | "posts";
+export type DashboardPanel = "overview" | "donate" | "history" | "profile";

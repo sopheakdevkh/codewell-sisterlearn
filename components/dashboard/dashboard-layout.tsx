@@ -9,8 +9,6 @@ import {
   IconLogout,
   IconMenu,
   IconPlus,
-  IconPost,
-  IconRefresh,
   IconSearch,
   IconTable,
   IconUsers,
@@ -38,11 +36,6 @@ const MENU_ITEMS: NavItem[] = [
     badgeKey: "pending",
   },
   { id: "profile", label: "My Profile", icon: <IconUsers className="h-[18px] w-[18px]" /> },
-];
-
-const COMMUNITY_ITEMS: NavItem[] = [
-  { id: "posts", label: "Posts", icon: <IconPost className="h-[18px] w-[18px]" /> },
-  { id: "cheerWall", label: "Cheer Wall", icon: <IconRefresh className="h-[18px] w-[18px]" /> },
 ];
 
 type DashboardLayoutProps = {
@@ -238,26 +231,6 @@ export function DashboardLayout({
                 item={item}
                 active={activePanel === item.id}
                 badge={item.badgeKey ? badges[item.badgeKey] : 0}
-                onClick={() => {
-                  onPanelChange(item.id);
-                  setMobileOpen(false);
-                }}
-              />
-            ))}
-          </nav>
-        </div>
-
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-            Community
-          </p>
-          <nav className="space-y-1">
-            {COMMUNITY_ITEMS.map((item) => (
-              <NavButton
-                key={item.id}
-                item={item}
-                active={activePanel === item.id}
-                badge={0}
                 onClick={() => {
                   onPanelChange(item.id);
                   setMobileOpen(false);

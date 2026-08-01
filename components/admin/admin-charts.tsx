@@ -1,5 +1,21 @@
 "use client";
 
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
 type MonthlyPoint = {
   monthKey: string;
   totalAmount: number;
@@ -23,27 +39,23 @@ type TrackingBarChartProps = {
   valueFormatter?: (value: number) => string;
 };
 
+type TrackingPieChartProps = {
+  title: string;
+  data: BarChartPoint[];
+  emptyMessage?: string;
+};
+
+const EMERALD = "#059669";
+const EMERALD_LIGHT = "#34d399";
+const AMBER = "#f59e0b";
+const SKY = "#0ea5e9";
+const SLATE = "#64748b";
+const PIE_COLORS = [EMERALD, AMBER, SKY, "#a78bfa", "#fb7185", SLATE];
+
 function formatMonthLabel(monthKey: string) {
   const [year, month] = monthKey.split("-");
   const date = new Date(Number(year), Number(month) - 1, 1);
   return date.toLocaleDateString(undefined, { month: "short" });
-}
-
-function niceChartMax(value: number): number {
-  if (value <= 0) return 10;
-  const magnitude = 10 ** Math.floor(Math.log10(value));
-  const normalized = value / magnitude;
-  const nice =
-    normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 2.5 ? 2.5 : normalized <= 5 ? 5 : 10;
-  return nice * magnitude;
-}
-
-function buildYAxisTicks(maxValue: number, tickCount = 5): number[] {
-  const max = niceChartMax(maxValue);
-  const step = max / tickCount;
-  return Array.from({ length: tickCount + 1 }, (_, index) =>
-    Math.round(step * index * 100) / 100,
-  );
 }
 
 function defaultValueFormatter(value: number, unit?: string) {
@@ -55,6 +67,117 @@ function defaultValueFormatter(value: number, unit?: string) {
   return String(value);
 }
 
+function ChartShell({
+  title,
+  children,
+  heightClass = "h-64",
+}: {
+  title: string;
+  children: React.ReactNode;
+  heightClass?: string;
+}) {
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
+      <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
+        {title}
+      </h3>
+      <div className={`mt-4 ${heightClass}`}>{children}</div>
+    </div>
+  );
+}
+
+function EmptyChart({ message }: { message: string }) {
+  return (
+    <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
+      {message}
+    </div>
+  );
+}
+
+const tooltipStyle = {
+  borderRadius: 12,
+  border: "1px solid rgb(226 232 240)",
+  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+  fontSize: 12,
+};
+
+/** Area chart — Ably/Recharts style, dual series for amount + count. */
+export function DonationTrendChart({ data }: DonationTrendChartProps) {
+  const points = [...data]
+    .reverse()
+    .slice(-6)
+    .map((point) => ({
+      month: formatMonthLabel(point.monthKey),
+      amount: point.totalAmount,
+      count: point.donationCount,
+    }));
+
+  if (points.length === 0) {
+    return (
+      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
+        No donation data yet
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-48 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="donationAmountFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={EMERALD} stopOpacity={0.35} />
+              <stop offset="95%" stopColor={EMERALD} stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id="donationCountFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="5%" stopColor={EMERALD_LIGHT} stopOpacity={0.45} />
+              <stop offset="95%" stopColor={EMERALD_LIGHT} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgb(226 232 240)" vertical={false} />
+          <XAxis
+            dataKey="month"
+            tick={{ fill: "rgb(148 163 184)", fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          <YAxis
+            tick={{ fill: "rgb(148 163 184)", fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+            width={40}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(value, name) => {
+              const numeric = typeof value === "number" ? value : Number(value ?? 0);
+              if (name === "amount") return [`$${numeric.toFixed(2)}`, "Amount"];
+              return [numeric, "Donations"];
+            }}
+          />
+          <Area
+            type="monotone"
+            dataKey="amount"
+            stroke={EMERALD}
+            strokeWidth={2.5}
+            fillOpacity={1}
+            fill="url(#donationAmountFill)"
+          />
+          <Area
+            type="monotone"
+            dataKey="count"
+            stroke={EMERALD_LIGHT}
+            strokeWidth={2}
+            fillOpacity={1}
+            fill="url(#donationCountFill)"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** Bar chart — Ably/Recharts style. */
 export function TrackingBarChart({
   title,
   unit,
@@ -65,172 +188,116 @@ export function TrackingBarChart({
   const formatValue =
     valueFormatter ?? ((value: number) => defaultValueFormatter(value, unit));
   const maxValue = Math.max(...data.map((point) => point.value), 0);
-  const yMax = niceChartMax(maxValue);
-  const yTicks = buildYAxisTicks(maxValue);
+  const chartData = data.map((point) => ({
+    name: point.label,
+    value: point.value,
+  }));
 
   if (data.length === 0 || maxValue <= 0) {
     return (
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-        <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
-          {title}
-        </h3>
-        <div className="mt-6 flex h-56 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
-          {emptyMessage}
-        </div>
-      </div>
+      <ChartShell title={title}>
+        <EmptyChart message={emptyMessage} />
+      </ChartShell>
     );
   }
 
-  const width = 640;
-  const height = 260;
-  const padLeft = 52;
-  const padRight = 16;
-  const padTop = 12;
-  const padBottom = 44;
-  const chartW = width - padLeft - padRight;
-  const chartH = height - padTop - padBottom;
-  const barGap = 16;
-  const barWidth = Math.min(
-    56,
-    (chartW - barGap * (data.length - 1)) / Math.max(data.length, 1),
-  );
-  const groupWidth = chartW / data.length;
-
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
-      <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900">
-        {title}
-      </h3>
-      <div className="mt-4">
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-64 w-full" role="img" aria-label={title}>
-          {yTicks.map((tick) => {
-            const y = padTop + chartH - (tick / yMax) * chartH;
-            return (
-              <g key={tick}>
-                <line
-                  x1={padLeft}
-                  x2={width - padRight}
-                  y1={y}
-                  y2={y}
-                  stroke="rgb(226 232 240)"
-                  strokeWidth="1"
-                />
-                <text
-                  x={padLeft - 10}
-                  y={y + 4}
-                  textAnchor="end"
-                  className="fill-slate-400 text-[11px]"
-                >
-                  {formatValue(tick)}
-                </text>
-              </g>
-            );
-          })}
-
-          {data.map((point, index) => {
-            const barHeight = Math.max(4, (point.value / yMax) * chartH);
-            const x = padLeft + index * groupWidth + (groupWidth - barWidth) / 2;
-            const y = padTop + chartH - barHeight;
-            const labelX = padLeft + index * groupWidth + groupWidth / 2;
-
-            return (
-              <g key={`${point.label}-${index}`}>
-                <rect
-                  x={x}
-                  y={y}
-                  width={barWidth}
-                  height={barHeight}
-                  rx="4"
-                  fill="rgb(5 150 105)"
-                  className="transition-opacity hover:opacity-85"
-                >
-                  <title>{`${point.label}: ${formatValue(point.value)}`}</title>
-                </rect>
-                <text
-                  x={labelX}
-                  y={height - 14}
-                  textAnchor="middle"
-                  className="fill-slate-500 text-[11px] font-medium"
-                >
-                  {point.label.length > 10 ? `${point.label.slice(0, 9)}…` : point.label}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-export function DonationTrendChart({ data }: DonationTrendChartProps) {
-  const points = [...data].reverse().slice(-6);
-  const maxAmount = Math.max(...points.map((p) => p.totalAmount), 1);
-
-  if (points.length === 0) {
-    return (
-      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
-        No donation data yet
-      </div>
-    );
-  }
-
-  const width = 560;
-  const height = 180;
-  const padX = 8;
-  const padY = 16;
-  const chartW = width - padX * 2;
-  const chartH = height - padY * 2;
-
-  const coords = points.map((point, index) => {
-    const x = padX + (index / Math.max(points.length - 1, 1)) * chartW;
-    const y = padY + chartH - (point.totalAmount / maxAmount) * chartH;
-    return { x, y, point };
-  });
-
-  const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
-  const areaPath = `${linePath} L ${coords[coords.length - 1]?.x ?? padX} ${padY + chartH} L ${coords[0]?.x ?? padX} ${padY + chartH} Z`;
-
-  return (
-    <div>
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-48 w-full" aria-hidden>
-        <defs>
-          <linearGradient id="donation-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgb(16 185 129 / 0.25)" />
-            <stop offset="100%" stopColor="rgb(16 185 129 / 0.02)" />
-          </linearGradient>
-        </defs>
-        {[0, 0.25, 0.5, 0.75, 1].map((ratio) => (
-          <line
-            key={ratio}
-            x1={padX}
-            x2={width - padX}
-            y1={padY + chartH * ratio}
-            y2={padY + chartH * ratio}
-            stroke="rgb(226 232 240)"
-            strokeWidth="1"
+    <ChartShell title={title}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgb(226 232 240)" vertical={false} />
+          <XAxis
+            dataKey="name"
+            tick={{ fill: "rgb(100 116 139)", fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+            interval={0}
+            tickFormatter={(label: string) =>
+              label.length > 10 ? `${label.slice(0, 9)}…` : label
+            }
           />
-        ))}
-        <path d={areaPath} fill="url(#donation-area)" />
-        <path d={linePath} fill="none" stroke="rgb(5 150 105)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        {coords.map(({ x, y, point }) => (
-          <g key={point.monthKey}>
-            <circle cx={x} cy={y} r="5" fill="white" stroke="rgb(5 150 105)" strokeWidth="2" />
-          </g>
-        ))}
-      </svg>
-      <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-400">
-        {points.map((point) => (
-          <span key={point.monthKey}>{formatMonthLabel(point.monthKey)}</span>
-        ))}
-      </div>
-    </div>
+          <YAxis
+            tick={{ fill: "rgb(148 163 184)", fontSize: 11 }}
+            axisLine={false}
+            tickLine={false}
+            width={44}
+            tickFormatter={(value: number) => formatValue(value)}
+          />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(value) => {
+              const numeric = typeof value === "number" ? value : Number(value ?? 0);
+              return [formatValue(numeric), title];
+            }}
+          />
+          <Bar dataKey="value" fill={EMERALD} radius={[6, 6, 0, 0]} maxBarSize={48} />
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartShell>
   );
 }
 
+/** Pie chart — Ably/Recharts style. */
+export function TrackingPieChart({
+  title,
+  data,
+  emptyMessage = "No data yet",
+}: TrackingPieChartProps) {
+  const maxValue = Math.max(...data.map((point) => point.value), 0);
+  const chartData = data.map((point) => ({
+    name: point.label,
+    value: point.value,
+  }));
+
+  if (data.length === 0 || maxValue <= 0) {
+    return (
+      <ChartShell title={title}>
+        <EmptyChart message={emptyMessage} />
+      </ChartShell>
+    );
+  }
+
+  return (
+    <ChartShell title={title}>
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={chartData}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            outerRadius={78}
+            innerRadius={36}
+            paddingAngle={2}
+            label={({ name, percent }) =>
+              `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+            }
+          >
+            {chartData.map((entry, index) => (
+              <Cell
+                key={`${entry.name}-${index}`}
+                fill={PIE_COLORS[index % PIE_COLORS.length]}
+              />
+            ))}
+          </Pie>
+          <Tooltip contentStyle={tooltipStyle} />
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    </ChartShell>
+  );
+}
+
+/** Compact bar snapshot for quick analytics. */
 export function MiniDonationBars({ data }: DonationTrendChartProps) {
-  const points = [...data].slice(0, 14).reverse();
-  const maxCount = Math.max(...points.map((p) => p.donationCount), 1);
+  const points = [...data]
+    .slice(0, 14)
+    .reverse()
+    .map((point) => ({
+      month: formatMonthLabel(point.monthKey),
+      count: point.donationCount,
+    }));
 
   if (points.length === 0) {
     return (
@@ -241,25 +308,21 @@ export function MiniDonationBars({ data }: DonationTrendChartProps) {
   }
 
   return (
-    <div className="flex h-32 items-end gap-1.5">
-      {points.map((point, index) => {
-        const height = Math.max(12, (point.donationCount / maxCount) * 100);
-        const shaded = index % 3 === 0;
-        return (
-          <div
-            key={point.monthKey}
-            className="flex-1 rounded-t-md transition hover:opacity-80"
-            style={{ height: `${height}%` }}
-            title={`${point.monthKey}: ${point.donationCount} donations`}
-          >
-            <div
-              className={`h-full w-full rounded-t-md ${
-                shaded ? "bg-emerald-600" : "bg-emerald-200"
-              }`}
-            />
-          </div>
-        );
-      })}
+    <div className="h-32 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={points} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+          <XAxis dataKey="month" hide />
+          <YAxis hide />
+          <Tooltip
+            contentStyle={tooltipStyle}
+            formatter={(value) => {
+              const numeric = typeof value === "number" ? value : Number(value ?? 0);
+              return [numeric, "Donations"];
+            }}
+          />
+          <Bar dataKey="count" fill={EMERALD} radius={[4, 4, 0, 0]} maxBarSize={28} />
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Battambang, Geist, Permanent_Marker, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Battambang, Geist, Playfair_Display } from "next/font/google";
 import { AppProviders } from "@/components/app-providers";
 import "./globals.css";
 
@@ -13,12 +13,6 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
-const sectionTitle = Permanent_Marker({
-  variable: "--font-section-title",
-  weight: "400",
-  subsets: ["latin"],
-});
-
 const battambang = Battambang({
   variable: "--font-battambang",
   subsets: ["khmer", "latin"],
@@ -26,11 +20,17 @@ const battambang = Battambang({
 });
 
 export const metadata: Metadata = {
-  title: "WMAD DONATE",
+  title: "WMAD Donate",
   icons: {
     icon: "/logo.png",
   },
   description: "Donation platform for WMAD",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({
@@ -42,7 +42,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${playfair.variable} ${sectionTitle.variable} ${battambang.variable} h-full w-full max-w-full overflow-x-hidden antialiased`}
+      className={`${geistSans.variable} ${playfair.variable} ${battambang.variable} h-full w-full max-w-full overflow-x-hidden antialiased`}
     >
       <body
         suppressHydrationWarning

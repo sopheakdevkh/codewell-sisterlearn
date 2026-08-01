@@ -60,7 +60,7 @@ export const en = {
     login: {
       portalTitle: "WMAD Donate Portal",
       welcome: "Welcome back to WMAD Alumni.",
-      brand: "WMAD",
+      brand: "WMAD Donate",
       signIn: "Sign In",
       enterPassword: "Enter password",
       email: "Email",
@@ -77,7 +77,7 @@ export const en = {
     register: {
       portalTitle: "WMAD Donate Portal",
       welcome: "Join WMAD Alumni and start giving.",
-      brand: "WMAD",
+      brand: "WMAD Donate",
       signUp: "Sign Up",
       createAccount: "Create account",
       yourDetails: "Your details",

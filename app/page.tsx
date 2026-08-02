@@ -79,13 +79,7 @@ export default function HomeLoginPage() {
     >
       <PublicSiteFontScope />
       <AuthCard>
-        {step === "email" ? (
-          <AuthBrandRow label={t.auth.login.brand} />
-        ) : (
-          <div className="hidden lg:block">
-            <AuthBrandRow label={t.auth.login.brand} />
-          </div>
-        )}
+        <AuthBrandRow label={t.auth.login.brand} />
 
         <AuthCardBody>
           {step === "email" ? (
@@ -102,10 +96,7 @@ export default function HomeLoginPage() {
                     autoFocus
                     required
                   />
-                  <AuthCircleButton
-                    label={t.auth.login.continue}
-                    onClick={goToPassword}
-                  />
+                  <AuthCircleButton label={t.auth.login.continue} />
                 </AuthFieldWithAction>
               </form>
             </div>
@@ -121,7 +112,7 @@ export default function HomeLoginPage() {
                 backLabel={t.auth.login.back}
               />
               <AuthStepTitle compact>{t.auth.login.enterPassword}</AuthStepTitle>
-              <form className="mt-8 block w-full" onSubmit={onSubmit}>
+              <form className="mt-10 block w-full" onSubmit={onSubmit}>
                 <AuthFieldWithAction>
                   <AuthUnderlineInput
                     label={t.auth.login.password}
@@ -134,7 +125,6 @@ export default function HomeLoginPage() {
                   />
                   <AuthCircleButton
                     label={loading ? t.auth.login.submitting : t.auth.login.submit}
-                    onClick={() => void handleLogin()}
                     disabled={loading}
                   />
                 </AuthFieldWithAction>
@@ -155,13 +145,7 @@ export default function HomeLoginPage() {
           </AuthErrorSlot>
         ) : null}
 
-        {step === "email" ? (
-          <AuthFooterLink href="/register">{t.auth.login.newDonor}</AuthFooterLink>
-        ) : (
-          <div className="mt-auto hidden shrink-0 lg:block">
-            <AuthFooterLink href="/register">{t.auth.login.newDonor}</AuthFooterLink>
-          </div>
-        )}
+        <AuthFooterLink href="/register">{t.auth.login.newDonor}</AuthFooterLink>
       </AuthCard>
     </AuthPageLayout>
   );

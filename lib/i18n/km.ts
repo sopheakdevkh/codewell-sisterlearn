@@ -86,7 +86,6 @@ export const km = {
       name: "ឈ្មោះពេញ",
       email: "អ៊ីមែល",
       password: "ពាក្យសម្ងាត់",
-      major: "ជំនាញ / មុខវិជ្ជា (ជម្រើស)",
       continue: "បន្ត",
       submit: "បង្កើតគណនី",
       submitting: "កំពុងបង្កើតគណនី…",
@@ -97,6 +96,13 @@ export const km = {
       emailRequired: "សូមបញ្ចូលអ៊ីមែលរបស់អ្នក។",
       nameRequired: "សូមបញ្ចូលឈ្មោះរបស់អ្នក។",
       passwordRequired: "សូមបញ្ចូលពាក្យសម្ងាត់ (យ៉ាងហោចណាស់ ៦ តួ)។",
+    },
+    ticker: {
+      ariaLabel: "បញ្ជីឈ្មោះអ្នកបរិច្ចាគ",
+      badge: "អ្នកបរិច្ចាគ",
+      headline: "សូមអរគុណដល់អ្នកបរិច្ចាគរបស់យើង",
+      loading: "កំពុងផ្ទុកអ្នកបរិច្ចាគ…",
+      empty: "ក្លាយជាអ្នកបរិច្ចាគដំបូង — ចូលរួម WMAD Alumni ថ្ងៃនេះ",
     },
   },
   warmWishes: {

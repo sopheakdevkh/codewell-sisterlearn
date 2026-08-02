@@ -36,10 +36,45 @@
   animation: auth-step-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes auth-donor-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.auth-donor-marquee {
+  animation: auth-donor-marquee 38s linear infinite;
+  will-change: transform;
+}
+
+/* Keep auth fields transparent even with browser autofill */
+.auth-underline-input,
+.auth-underline-input:focus,
+.auth-underline-input:hover {
+  background-color: transparent !important;
+}
+
+.auth-underline-input:-webkit-autofill,
+.auth-underline-input:-webkit-autofill:hover,
+.auth-underline-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0f172a;
+  caret-color: #0f172a;
+  transition: background-color 99999s ease-in-out 0s;
+  box-shadow: 0 0 0 1000px transparent inset;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-card-enter,
   .auth-step-enter {
     animation: none !important;
+  }
+
+  .auth-donor-marquee {
+    animation: none !important;
+    transform: none !important;
   }
 }
 

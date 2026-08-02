@@ -40,7 +40,7 @@ export function WmadBrandMark({
         <span
           className={`block font-[family-name:var(--font-display)] text-xl font-bold leading-none ${titleClass}`}
         >
-          WMAD Alumni
+          WMAD DONATE
         </span>
         {showTagline ? (
           <span

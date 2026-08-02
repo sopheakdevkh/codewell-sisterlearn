@@ -27,7 +27,6 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [major, setMajor] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -60,7 +59,6 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        major: major.trim() || null,
         profileImage: null,
       }),
     });
@@ -96,13 +94,7 @@ export default function RegisterPage() {
     >
       <PublicSiteFontScope />
       <AuthCard>
-        {step === "email" ? (
-          <AuthBrandRow label={t.auth.register.brand} />
-        ) : (
-          <div className="hidden lg:block">
-            <AuthBrandRow label={t.auth.register.brand} />
-          </div>
-        )}
+        <AuthBrandRow label={t.auth.register.brand} />
 
         <AuthCardBody>
           {step === "email" ? (
@@ -119,10 +111,7 @@ export default function RegisterPage() {
                     autoFocus
                     required
                   />
-                  <AuthCircleButton
-                    label={t.auth.register.continue}
-                    onClick={goToDetails}
-                  />
+                  <AuthCircleButton label={t.auth.register.continue} />
                 </AuthFieldWithAction>
               </form>
             </div>
@@ -138,43 +127,37 @@ export default function RegisterPage() {
               />
               <AuthStepTitle compact>{t.auth.register.yourDetails}</AuthStepTitle>
               <AuthFormStack>
-                <form className="block w-full space-y-1" onSubmit={onSubmit}>
-                  <AuthUnderlineInput
-                    label={t.auth.register.name}
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    autoFocus
-                    required
-                  />
-                  <AuthUnderlineInput
-                    label={t.auth.register.password}
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="new-password"
-                    required
-                    minLength={6}
-                  />
-                  <AuthFieldWithAction>
+                <form className="mt-8 block w-full" onSubmit={onSubmit}>
+                  <div className="flex flex-col gap-5">
                     <AuthUnderlineInput
-                      label={t.auth.register.major}
+                      label={t.auth.register.name}
                       type="text"
-                      value={major}
-                      onChange={(e) => setMajor(e.target.value)}
-                      autoComplete="organization-title"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
+                      autoFocus
+                      required
                     />
-                    <AuthCircleButton
-                      label={
-                        loading
-                          ? t.auth.register.submitting
-                          : t.auth.register.submit
-                      }
-                      onClick={() => void handleRegister()}
-                      disabled={loading}
-                    />
-                  </AuthFieldWithAction>
+                    <AuthFieldWithAction>
+                      <AuthUnderlineInput
+                        label={t.auth.register.password}
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        autoComplete="new-password"
+                        required
+                        minLength={6}
+                      />
+                      <AuthCircleButton
+                        label={
+                          loading
+                            ? t.auth.register.submitting
+                            : t.auth.register.submit
+                        }
+                        disabled={loading}
+                      />
+                    </AuthFieldWithAction>
+                  </div>
                 </form>
               </AuthFormStack>
             </div>
@@ -193,13 +176,7 @@ export default function RegisterPage() {
           </AuthErrorSlot>
         ) : null}
 
-        {step === "email" ? (
-          <AuthFooterLink href="/">{t.auth.register.hasAccount}</AuthFooterLink>
-        ) : (
-          <div className="mt-auto hidden shrink-0 lg:block">
-            <AuthFooterLink href="/">{t.auth.register.hasAccount}</AuthFooterLink>
-          </div>
-        )}
+        <AuthFooterLink href="/">{t.auth.register.hasAccount}</AuthFooterLink>
       </AuthCard>
     </AuthPageLayout>
   );

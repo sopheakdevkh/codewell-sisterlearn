@@ -59,8 +59,8 @@ export const en = {
   auth: {
     login: {
       portalTitle: "WMAD Donate Portal",
-      welcome: "Welcome back to WMAD Alumni.",
-      brand: "WMAD Donate",
+      welcome: "Welcome back to WMAD DONATE.",
+      brand: "Hi, Welcome 👋",
       signIn: "Sign In",
       enterPassword: "Enter password",
       email: "Email",
@@ -76,15 +76,14 @@ export const en = {
     },
     register: {
       portalTitle: "WMAD Donate Portal",
-      welcome: "Join WMAD Alumni and start giving.",
-      brand: "WMAD Donate",
+      welcome: "Join WMAD DONATE and start giving.",
+      brand: "Let's get you started!",
       signUp: "Sign Up",
       createAccount: "Create account",
       yourDetails: "Your details",
       name: "Full name",
       email: "Email",
       password: "Password",
-      major: "Major / field (optional)",
       continue: "Continue",
       submit: "Create account",
       submitting: "Creating account…",
@@ -95,6 +94,13 @@ export const en = {
       emailRequired: "Please enter your email.",
       nameRequired: "Please enter your name.",
       passwordRequired: "Please enter a password (at least 6 characters).",
+    },
+    ticker: {
+      ariaLabel: "Donor name ticker",
+      badge: "DONORS",
+      headline: "Thank you to our donors",
+      loading: "Loading our donors…",
+      empty: "Be the first to donate — join WMAD Alumni today",
     },
   },
   warmWishes: {

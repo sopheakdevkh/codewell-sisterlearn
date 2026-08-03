@@ -20,7 +20,7 @@ const battambang = Battambang({
 });
 
 export const metadata: Metadata = {
-  title: "WMAD Donate",
+  title: "WMAD DONATE | Donation platform for WMAD",
   icons: {
     icon: "/logo.png",
   },

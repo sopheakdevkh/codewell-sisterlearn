@@ -113,17 +113,17 @@ export function AdminStatCard({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-bl-[2rem] rounded-tr-2xl border p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${styles.card}`}
+      className={`group relative overflow-hidden rounded-[1.35rem] border p-4 transition duration-300 hover:-translate-y-0.5 hover:shadow-md sm:rounded-bl-[2rem] sm:rounded-tr-2xl sm:p-5 ${styles.card}`}
     >
       <div
-        className={`absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-bl-xl rounded-tr-lg ${styles.icon}`}
+        className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-2xl sm:right-4 sm:top-4 sm:h-10 sm:w-10 sm:rounded-bl-xl sm:rounded-tr-lg ${styles.icon}`}
         aria-hidden
       >
-        <StatIcon className="h-5 w-5" />
+        <StatIcon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
-      <p className={`text-sm font-medium ${styles.label}`}>{label}</p>
-      <p className="mt-2 text-3xl font-bold tracking-tight">{value}</p>
-      <p className={`mt-2 text-xs ${styles.hint}`}>{hint}</p>
+      <p className={`pr-10 text-xs font-medium sm:text-sm ${styles.label}`}>{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{value}</p>
+      <p className={`mt-2 text-[11px] leading-snug sm:text-xs ${styles.hint}`}>{hint}</p>
     </article>
   );
 }

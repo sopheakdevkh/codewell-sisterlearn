@@ -7,7 +7,6 @@ import {
   AdminEmptyState,
   AdminSectionHeader,
   AdminStatCard,
-  adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
 import {
@@ -50,8 +49,8 @@ export function DashboardOverview({
   onNavigate,
 }: DashboardOverviewProps) {
   return (
-    <div className="space-y-6">
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="space-y-5 lg:space-y-6">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <AdminStatCard
           label="Total Donations"
           value={`$${total.toFixed(2)}`}
@@ -78,10 +77,10 @@ export function DashboardOverview({
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <AdminCard padding="lg" className="min-w-0">
-          <div className="mb-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-900">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
+        <AdminCard padding="lg" className="min-w-0 !rounded-[1.5rem]">
+          <div className="mb-5 lg:mb-6">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-emerald-950 sm:text-xl">
               Giving Dynamics
             </h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -91,9 +90,9 @@ export function DashboardOverview({
           <DonationTrendChart data={monthlyReport} />
         </AdminCard>
 
-        <AdminCard className="flex flex-col">
+        <AdminCard className="flex flex-col !rounded-[1.5rem]">
           <p className="text-sm font-medium text-slate-500">Your impact</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-bold text-slate-900">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold text-emerald-950 sm:text-4xl">
             $
             {total.toLocaleString(undefined, {
               minimumFractionDigits: 2,
@@ -110,7 +109,7 @@ export function DashboardOverview({
           <button
             type="button"
             onClick={() => onNavigate("donate")}
-            className={`${adminPrimaryBtnClass} mt-auto w-full pt-6`}
+            className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-emerald-900 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition hover:bg-emerald-800"
           >
             Submit New Donation
           </button>

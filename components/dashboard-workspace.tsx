@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AdminPanelSection } from "@/components/admin/admin-ui";
+import {
+  AdminCard,
+  AdminEmptyState,
+  AdminPanelSection,
+  AdminSectionHeader,
+  AdminTableShell,
+} from "@/components/admin/admin-ui";
+import { TrackingBarChart } from "@/components/admin/admin-charts";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
@@ -10,6 +17,7 @@ import {
   type DashboardDonationItem,
 } from "@/components/dashboard-donation-history";
 import { DashboardProfileSection } from "@/components/dashboard-profile-section";
+import { DonationReceiptCard } from "@/components/donation-receipt-card";
 import { MemberDonationRequestForm } from "@/components/member-donation-request-form";
 import type { ActionFlashHandler } from "@/lib/action-flash";
 import { buildDonationChartMetrics } from "@/lib/donation-chart-data";
@@ -258,6 +266,87 @@ export function DashboardWorkspace({ user, donations }: DashboardWorkspaceProps)
           embedded
           onActionFlash={handleActionFlash}
         />
+      </AdminPanelSection>
+
+      <AdminPanelSection show={activePanel === "recent"}>
+        <AdminCard>
+          <AdminSectionHeader
+            title="Recent Gifts"
+            description="Your latest approved donations, newest first."
+          />
+          {approvedDonations.length === 0 ? (
+            <AdminEmptyState message="No approved gifts yet." />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {approvedDonations.slice(0, 10).map((donation) => (
+                <DonationReceiptCard
+                  key={donation.id}
+                  amount={donation.amount}
+                  donorName={user.name}
+                  donorEmail={user.email}
+                  donorProfileImage={user.profileImage}
+                  paymentType={donation.paymentType}
+                  accountNumber={donation.accountNumber}
+                  note={donation.note}
+                  createdAt={donation.createdAt}
+                  proofImageUrl={donation.proofImageUrl}
+                  status="APPROVED"
+                  showDonorAvatar={false}
+                />
+              ))}
+            </div>
+          )}
+        </AdminCard>
+      </AdminPanelSection>
+
+      <AdminPanelSection show={activePanel === "monthly"}>
+        <div className="space-y-6">
+          <TrackingBarChart
+            title="Monthly Giving ($)"
+            unit="$"
+            data={chartMetrics.monthlyAmountBars}
+            emptyMessage="No approved giving by month yet."
+          />
+          <AdminCard>
+            <AdminSectionHeader
+              title="Report by Month"
+              description="Your donation count and amount grouped by month."
+            />
+            <AdminTableShell>
+              <table className="w-full min-w-[420px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-white text-left text-slate-500">
+                    <th className="px-4 py-3 font-semibold">Month</th>
+                    <th className="px-4 py-3 font-semibold">Donation Count</th>
+                    <th className="px-4 py-3 font-semibold">Total Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chartMetrics.monthlyReport.length === 0 ? (
+                    <tr>
+                      <td className="px-4 py-8 text-slate-500" colSpan={3}>
+                        No monthly data yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    chartMetrics.monthlyReport.map((row) => (
+                      <tr
+                        key={row.monthKey}
+                        className="border-b border-slate-100 bg-white/80 transition last:border-0 hover:bg-emerald-50/40"
+                      >
+                        <td className="px-4 py-3 text-slate-800">{row.monthKey}</td>
+                        <td className="px-4 py-3 text-slate-800">{row.donationCount}</td>
+                        <td className="px-4 py-3 font-semibold text-emerald-700">
+                          ${row.totalAmount.toFixed(2)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </AdminTableShell>
+          </AdminCard>
+        </div>
       </AdminPanelSection>
 
       <AdminPanelSection show={activePanel === "profile"}>

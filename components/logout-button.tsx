@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { IconLogout } from "@/components/admin/admin-icons";
 
 export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();
@@ -19,9 +20,13 @@ export function LogoutButton({ className }: { className?: string }) {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className={`rounded-bl-xl rounded-tr-lg border-2 border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 transition hover:border-red-300 hover:text-red-700 disabled:opacity-60 ${className ?? ""}`}
+      className={
+        className ??
+        "inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-emerald-950 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition hover:bg-emerald-50 hover:text-red-700 disabled:opacity-60"
+      }
     >
-      {loading ? "Logging out..." : "Logout"}
+      <IconLogout className="h-4 w-4" />
+      {loading ? "Logging out…" : "Log out"}
     </button>
   );
 }

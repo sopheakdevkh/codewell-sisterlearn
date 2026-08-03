@@ -9,10 +9,12 @@ import {
   IconChart,
   IconClock,
   IconHome,
+  IconMenu,
   IconPlus,
   IconRefresh,
   IconSearch,
   IconTable,
+  IconUser,
   IconUsers,
 } from "@/components/admin/admin-icons";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
@@ -48,7 +50,7 @@ const MENU_ITEMS: NavItem[] = [
     badgeKey: "pendingMembers",
   },
   { id: "add", label: "Add Donation", icon: <IconPlus className="h-[18px] w-[18px]" /> },
-  { id: "profile", label: "My Profile", icon: <IconUsers className="h-[18px] w-[18px]" /> },
+  { id: "profile", label: "My Profile", icon: <IconUser className="h-[18px] w-[18px]" /> },
 ];
 
 const REPORT_ITEMS: NavItem[] = [
@@ -378,10 +380,10 @@ export function AdminLayout({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-lime-300 shadow-md shadow-lime-300/30"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
               aria-label="Open menu"
             >
-              <Image src="/logo.png" alt="" width={26} height={26} className="h-6 w-6 object-contain" />
+              <IconMenu className="h-5 w-5" />
             </button>
 
             <button
@@ -410,14 +412,14 @@ export function AdminLayout({
             <button
               type="button"
               onClick={() => onPanelChange("profile")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-lime-300 text-sm font-bold text-emerald-950 ring-2 ring-white/30"
+              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
               aria-label="My profile"
             >
               {adminProfileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={adminProfileImage} alt="" className="h-full w-full object-cover" />
               ) : (
-                adminName.slice(0, 1).toUpperCase()
+                <IconUser className="h-5 w-5" />
               )}
             </button>
           </div>
@@ -533,14 +535,14 @@ export function AdminLayout({
               <button
                 type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-600 text-sm font-bold text-white shadow-md shadow-emerald-600/30 ring-2 ring-white transition hover:ring-emerald-200"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white shadow-md shadow-emerald-950/30 ring-2 ring-white transition hover:ring-emerald-200"
                 aria-label="My profile"
               >
                 {adminProfileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={adminProfileImage} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  adminName.slice(0, 1).toUpperCase()
+                  <IconUser className="h-5 w-5" />
                 )}
               </button>
             </div>

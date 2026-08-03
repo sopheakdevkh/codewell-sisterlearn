@@ -7,11 +7,12 @@ import {
   IconBell,
   IconChart,
   IconHome,
+  IconMenu,
   IconPlus,
   IconRefresh,
   IconSearch,
   IconTable,
-  IconUsers,
+  IconUser,
 } from "@/components/admin/admin-icons";
 import { LogoutButton } from "@/components/logout-button";
 import { FlashBanner } from "@/components/flash-banner";
@@ -37,7 +38,7 @@ const MENU_ITEMS: NavItem[] = [
     icon: <IconTable className="h-[18px] w-[18px]" />,
     badgeKey: "pending",
   },
-  { id: "profile", label: "My Profile", icon: <IconUsers className="h-[18px] w-[18px]" /> },
+  { id: "profile", label: "My Profile", icon: <IconUser className="h-[18px] w-[18px]" /> },
 ];
 
 const REPORT_ITEMS: NavItem[] = [
@@ -54,7 +55,7 @@ const BOTTOM_NAV: Array<{
   { id: "overview", label: "Overview", short: "Home", icon: <IconHome className="h-5 w-5" /> },
   { id: "donate", label: "Donate", short: "Donate", icon: <IconPlus className="h-5 w-5" /> },
   { id: "history", label: "History", short: "History", icon: <IconTable className="h-5 w-5" /> },
-  { id: "profile", label: "Profile", short: "Profile", icon: <IconUsers className="h-5 w-5" /> },
+  { id: "profile", label: "Profile", short: "Profile", icon: <IconUser className="h-5 w-5" /> },
 ];
 
 const PANEL_TITLES: Record<DashboardPanel, string> = {
@@ -364,10 +365,10 @@ export function DashboardLayout({
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-lime-300 shadow-md shadow-lime-300/30"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
               aria-label="Open menu"
             >
-              <Image src="/logo.png" alt="" width={26} height={26} className="h-6 w-6 object-contain" />
+              <IconMenu className="h-5 w-5" />
             </button>
 
             <button
@@ -405,14 +406,14 @@ export function DashboardLayout({
             <button
               type="button"
               onClick={() => onPanelChange("profile")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-lime-300 text-sm font-bold text-emerald-950 ring-2 ring-white/30"
+              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
               aria-label="My profile"
             >
               {profileImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={profileImage} alt="" className="h-full w-full object-cover" />
               ) : (
-                userName.slice(0, 1).toUpperCase()
+                <IconUser className="h-5 w-5" />
               )}
             </button>
           </div>
@@ -542,14 +543,14 @@ export function DashboardLayout({
               <button
                 type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-600 text-sm font-bold text-white shadow-md shadow-emerald-600/30 ring-2 ring-white transition hover:ring-emerald-200"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white shadow-md shadow-emerald-950/30 ring-2 ring-white transition hover:ring-emerald-200"
                 aria-label="My profile"
               >
                 {profileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={profileImage} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  userName.slice(0, 1).toUpperCase()
+                  <IconUser className="h-5 w-5" />
                 )}
               </button>
             </div>

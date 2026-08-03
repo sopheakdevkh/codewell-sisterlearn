@@ -37,6 +37,15 @@ export function IconUsers({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
+export function IconUser({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+      <circle cx="12" cy="8" r="3.25" />
+      <path d="M5.5 19c1.2-3.2 3.7-4.75 6.5-4.75S17.3 15.8 18.5 19" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function IconPlus({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">

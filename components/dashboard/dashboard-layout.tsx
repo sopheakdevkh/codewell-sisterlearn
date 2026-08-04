@@ -46,18 +46,6 @@ const REPORT_ITEMS: NavItem[] = [
   { id: "monthly", label: "Monthly Report", icon: <IconChart className="h-[18px] w-[18px]" /> },
 ];
 
-const BOTTOM_NAV: Array<{
-  id: DashboardPanel;
-  label: string;
-  short: string;
-  icon: ReactNode;
-}> = [
-  { id: "overview", label: "Overview", short: "Home", icon: <IconHome className="h-5 w-5" /> },
-  { id: "donate", label: "Donate", short: "Donate", icon: <IconPlus className="h-5 w-5" /> },
-  { id: "history", label: "History", short: "History", icon: <IconTable className="h-5 w-5" /> },
-  { id: "profile", label: "Profile", short: "Profile", icon: <IconUser className="h-5 w-5" /> },
-];
-
 const PANEL_TITLES: Record<DashboardPanel, string> = {
   overview: "Dashboard",
   donate: "Donate",
@@ -302,7 +290,7 @@ export function DashboardLayout({
       </Link>
 
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-color:rgb(5_150_105/0.45)_transparent] [scrollbar-width:thin]">
-        <div className="space-y-5 pb-28">
+        <div className="space-y-5 pb-8">
           <NavSection
             title="Menu"
             items={MENU_ITEMS}
@@ -601,43 +589,12 @@ export function DashboardLayout({
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-28 sm:px-6 lg:px-8 lg:pb-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-6 sm:px-6 lg:px-8 lg:pb-8"
         >
           {children}
         </main>
       </div>
 
-      {/* Mobile floating bottom nav */}
-      <nav
-        className="fixed inset-x-3 bottom-4 z-40 flex h-[4.25rem] items-center justify-between gap-1 rounded-full bg-emerald-950 px-2 shadow-[0_16px_40px_-12px_rgba(6,78,59,0.55)] lg:hidden"
-        aria-label="Primary"
-      >
-        {BOTTOM_NAV.map((item) => {
-          const active = activePanel === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onPanelChange(item.id)}
-              aria-current={active ? "page" : undefined}
-              className={`flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 transition ${
-                active
-                  ? "bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
-                  : "text-white/75 hover:text-white"
-              }`}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              {active ? (
-                <span className="truncate text-[10px] font-bold uppercase tracking-[0.08em]">
-                  {item.short}
-                </span>
-              ) : (
-                <span className="sr-only">{item.label}</span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
       {searchOpen ? (
         <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">
           <button

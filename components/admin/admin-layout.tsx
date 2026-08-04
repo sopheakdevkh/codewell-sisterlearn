@@ -66,36 +66,6 @@ const COMMUNITY_ITEMS: NavItem[] = [
   },
 ];
 
-const BOTTOM_NAV: Array<{
-  id: AdminPanel;
-  label: string;
-  short: string;
-  icon: ReactNode;
-  badgeKey?: "pendingDonations" | "pendingMembers";
-}> = [
-  { id: "overview", label: "Overview", short: "Home", icon: <IconHome className="h-5 w-5" /> },
-  {
-    id: "pendingDonations",
-    label: "Pending",
-    short: "Pending",
-    icon: <IconClock className="h-5 w-5" />,
-    badgeKey: "pendingDonations",
-  },
-  {
-    id: "donationManagement",
-    label: "Donations",
-    short: "Gifts",
-    icon: <IconTable className="h-5 w-5" />,
-  },
-  {
-    id: "memberManagement",
-    label: "Members",
-    short: "Members",
-    icon: <IconUsers className="h-5 w-5" />,
-    badgeKey: "pendingMembers",
-  },
-];
-
 const PANEL_TITLES: Record<AdminPanel, string> = {
   overview: "Dashboard",
   pendingDonations: "Pending",
@@ -316,7 +286,7 @@ export function AdminLayout({
       </Link>
 
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-color:rgb(5_150_105/0.45)_transparent] [scrollbar-width:thin]">
-        <div className="space-y-5 pb-28">
+        <div className="space-y-5 pb-8">
           <NavSection
             title="Menu"
             items={MENU_ITEMS}
@@ -592,47 +562,11 @@ export function AdminLayout({
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 pb-28 sm:px-6 lg:px-8 lg:pb-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 pb-6 sm:px-6 lg:px-8 lg:pb-8"
         >
           {children}
         </main>
       </div>
-
-      {/* Mobile floating bottom nav */}
-      <nav
-        className="fixed inset-x-3 bottom-4 z-40 flex h-[4.25rem] items-center justify-between gap-1 rounded-full bg-emerald-950 px-2 shadow-[0_16px_40px_-12px_rgba(6,78,59,0.55)] lg:hidden"
-        aria-label="Primary"
-      >
-        {BOTTOM_NAV.map((item) => {
-          const active = activePanel === item.id;
-          const badge = item.badgeKey ? badges[item.badgeKey] : 0;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onPanelChange(item.id)}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 transition ${
-                active
-                  ? "bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
-                  : "text-white/75 hover:text-white"
-              }`}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              {active ? (
-                <span className="truncate text-[10px] font-bold uppercase tracking-[0.08em]">
-                  {item.short}
-                </span>
-              ) : (
-                <span className="sr-only">{item.label}</span>
-              )}
-              {!active && badge > 0 ? (
-                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-emerald-950" />
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
 
       {searchOpen ? (
         <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">

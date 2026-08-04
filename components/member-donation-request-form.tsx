@@ -101,7 +101,9 @@ export function MemberDonationRequestForm({
   return (
     <section className={rootClass}>
       <article className={cardClass}>
-        <h2 className="text-lg font-semibold text-slate-900">Add Donation Request</h2>
+        <h2 className="font-[family-name:var(--font-display)] text-lg font-bold tracking-tight text-emerald-950">
+          Add Donation Request
+        </h2>
         <p className="mt-1 text-sm text-slate-500">
           Submit your donation and admin will approve it before it appears in your history.
         </p>

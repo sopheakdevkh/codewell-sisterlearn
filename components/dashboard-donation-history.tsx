@@ -184,7 +184,9 @@ export function DashboardDonationHistory({
 
   return (
     <div className={cardClass}>
-      <h2 className="text-xl font-semibold text-slate-900">Donation History</h2>
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-emerald-950">
+        Donation History
+      </h2>
       <p className="mt-1 text-sm text-slate-500">
         Approved donations and pending requests.
       </p>

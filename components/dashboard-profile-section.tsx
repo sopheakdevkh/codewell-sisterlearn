@@ -335,7 +335,7 @@ export function DashboardProfileSection({
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-600">
               My profile
             </p>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-emerald-950">
               Account details
             </h2>
             <p className="mt-1 text-sm text-slate-500">{description}</p>

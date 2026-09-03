@@ -269,13 +269,24 @@ export function DashboardWorkspace({ user, donations }: DashboardWorkspaceProps)
       </AdminPanelSection>
 
       <AdminPanelSection show={activePanel === "recent"}>
-        <AdminCard>
-          <AdminSectionHeader
-            title="Recent Gifts"
-            description="Your latest approved donations, newest first."
-          />
+        <div className="space-y-4">
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-lg shadow-emerald-600/15">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                <span className="text-xl">🎁</span>
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Recent Gifts</h2>
+                <p className="mt-0.5 text-sm text-emerald-100">Your latest approved donations</p>
+              </div>
+            </div>
+          </div>
+
           {approvedDonations.length === 0 ? (
-            <AdminEmptyState message="No approved gifts yet." />
+            <div className="flex flex-col items-center rounded-2xl border border-slate-200/60 bg-white py-12 text-center shadow-sm">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl">🎁</span>
+              <p className="mt-3 text-sm font-medium text-slate-500">No approved gifts yet</p>
+            </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {approvedDonations.slice(0, 10).map((donation) => (
@@ -296,56 +307,94 @@ export function DashboardWorkspace({ user, donations }: DashboardWorkspaceProps)
               ))}
             </div>
           )}
-        </AdminCard>
+        </div>
       </AdminPanelSection>
 
       <AdminPanelSection show={activePanel === "monthly"}>
-        <div className="space-y-6">
+        <div className="space-y-4">
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-lg shadow-emerald-600/15">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                <span className="text-xl">📊</span>
+              </div>
+              <div>
+                <h2 className="text-lg font-bold">Monthly Report</h2>
+                <p className="mt-0.5 text-sm text-emerald-100">Donation count & amount by month</p>
+              </div>
+            </div>
+          </div>
+
           <TrackingBarChart
             title="Monthly Giving ($)"
             unit="$"
             data={chartMetrics.monthlyAmountBars}
             emptyMessage="No approved giving by month yet."
           />
-          <AdminCard>
-            <AdminSectionHeader
-              title="Report by Month"
-              description="Your donation count and amount grouped by month."
-            />
-            <AdminTableShell>
-              <table className="w-full min-w-[420px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-white text-left text-slate-500">
-                    <th className="px-4 py-3 font-semibold">Month</th>
-                    <th className="px-4 py-3 font-semibold">Donation Count</th>
-                    <th className="px-4 py-3 font-semibold">Total Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {chartMetrics.monthlyReport.length === 0 ? (
-                    <tr>
-                      <td className="px-4 py-8 text-slate-500" colSpan={3}>
-                        No monthly data yet.
-                      </td>
+
+          {/* Mobile card list */}
+          <div className="rounded-2xl border border-slate-200/60 bg-white shadow-sm sm:hidden">
+            {chartMetrics.monthlyReport.length === 0 ? (
+              <div className="flex flex-col items-center py-12 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl">📅</span>
+                <p className="mt-3 text-sm font-medium text-slate-500">No monthly data yet</p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {chartMetrics.monthlyReport.map((row) => (
+                  <li key={row.monthKey} className="flex items-center justify-between px-4 py-3">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-800">{row.monthKey}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">{row.donationCount} donation{row.donationCount !== 1 ? "s" : ""}</p>
+                    </div>
+                    <p className="text-sm font-bold text-emerald-700">${row.totalAmount.toFixed(2)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Desktop table */}
+          <div className="hidden sm:block">
+            <AdminCard>
+              <AdminSectionHeader
+                title="Report by Month"
+                description="Your donation count and amount grouped by month."
+              />
+              <AdminTableShell>
+                <table className="w-full min-w-[420px] border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-white text-left text-slate-500">
+                      <th className="px-4 py-3 font-semibold">Month</th>
+                      <th className="px-4 py-3 font-semibold">Donation Count</th>
+                      <th className="px-4 py-3 font-semibold">Total Amount</th>
                     </tr>
-                  ) : (
-                    chartMetrics.monthlyReport.map((row) => (
-                      <tr
-                        key={row.monthKey}
-                        className="border-b border-slate-100 bg-white/80 transition last:border-0 hover:bg-emerald-50/40"
-                      >
-                        <td className="px-4 py-3 text-slate-800">{row.monthKey}</td>
-                        <td className="px-4 py-3 text-slate-800">{row.donationCount}</td>
-                        <td className="px-4 py-3 font-semibold text-emerald-700">
-                          ${row.totalAmount.toFixed(2)}
+                  </thead>
+                  <tbody>
+                    {chartMetrics.monthlyReport.length === 0 ? (
+                      <tr>
+                        <td className="px-4 py-8 text-slate-500" colSpan={3}>
+                          No monthly data yet.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </AdminTableShell>
-          </AdminCard>
+                    ) : (
+                      chartMetrics.monthlyReport.map((row) => (
+                        <tr
+                          key={row.monthKey}
+                          className="border-b border-slate-100 bg-white/80 transition last:border-0 hover:bg-emerald-50/40"
+                        >
+                          <td className="px-4 py-3 text-slate-800">{row.monthKey}</td>
+                          <td className="px-4 py-3 text-slate-800">{row.donationCount}</td>
+                          <td className="px-4 py-3 font-semibold text-emerald-700">
+                            ${row.totalAmount.toFixed(2)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </AdminTableShell>
+            </AdminCard>
+          </div>
         </div>
       </AdminPanelSection>
 

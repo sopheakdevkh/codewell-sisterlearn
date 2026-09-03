@@ -20,6 +20,7 @@ import {
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 import { FlashBanner } from "@/components/flash-banner";
 import type { AdminSearchResult } from "@/lib/admin-search";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 const CANVAS = "#eef1f6";
 
@@ -344,64 +345,76 @@ export function AdminLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Mobile wavy header */}
-        <header className="relative z-30 shrink-0 bg-emerald-900 lg:hidden">
-          <div className="flex items-center gap-2.5 px-4 pb-5 pt-4">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
-              aria-label="Open menu"
-            >
-              <IconMenu className="h-5 w-5" />
-            </button>
+        {/* Mobile app-bar */}
+        <header className="relative z-30 shrink-0 lg:hidden">
+          <div className="bg-gradient-to-b from-emerald-900 to-emerald-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm"
+              >
+                <Image src="/logo.png" alt="WMAD" width={24} height={24} className="h-6 w-6 object-contain" />
+              </Link>
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">
+                  Hello, {firstName} 👋
+                </p>
+                <p className="truncate text-[11px] text-emerald-200/80">
+                  Admin Console
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm"
+                aria-label="Pending donations"
+                onClick={() => onPanelChange("pendingDonations")}
+              >
+                <IconBell className="h-5 w-5" />
+                {pendingDonationCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-amber-950 ring-2 ring-emerald-900">
+                    {pendingDonationCount > 9 ? "9+" : pendingDonationCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onPanelChange("profile")}
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
+                aria-label="My profile"
+              >
+                {adminProfileImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={adminProfileImage} alt="" className="h-full w-full object-cover rounded-full" />
+                ) : (
+                  <IconUser className="h-5 w-5" />
+                )}
+              </button>
+            </div>
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-emerald-950/45 px-4 text-left ring-1 ring-white/10"
+              className="mt-3 flex h-11 w-full items-center gap-3 rounded-xl bg-white/10 px-4 text-left backdrop-blur-sm ring-1 ring-white/10"
             >
-              <span className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
-                Search
+              <IconSearch className="h-4 w-4 shrink-0 text-white/60" />
+              <span className="min-w-0 flex-1 truncate text-sm text-white/50">
+                Search members, donations…
               </span>
-              <IconSearch className="h-4 w-4 shrink-0 text-white" />
-            </button>
-
-            <button
-              type="button"
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lime-300"
-              aria-label="Pending donations"
-              onClick={() => onPanelChange("pendingDonations")}
-            >
-              <IconBell className="h-6 w-6" />
-              {pendingDonationCount > 0 ? (
-                <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-emerald-900" />
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onPanelChange("profile")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
-              aria-label="My profile"
-            >
-              {adminProfileImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={adminProfileImage} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <IconUser className="h-5 w-5" />
-              )}
             </button>
           </div>
+
           <svg
-            className="block h-7 w-full text-[#eef1f6]"
-            viewBox="0 0 400 28"
+            className="block h-5 w-full text-[#eef1f6]"
+            viewBox="0 0 400 20"
             preserveAspectRatio="none"
             aria-hidden
           >
             <path
               fill="currentColor"
-              d="M0 12 C70 28 130 0 200 14 C270 28 330 2 400 16 L400 28 L0 28 Z"
+              d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z"
             />
           </svg>
         </header>
@@ -544,17 +557,17 @@ export function AdminLayout({
           </div>
         ) : null}
 
-        <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-1 lg:hidden">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-emerald-950">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2 lg:hidden">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-slate-900">
             {PANEL_TITLES[activePanel]}
           </h2>
           {activePanel !== "add" ? (
             <button
               type="button"
               onClick={() => onPanelChange("add")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-emerald-900 px-4 text-xs font-semibold text-white shadow-md shadow-emerald-900/25"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
             >
-              <IconPlus className="h-4 w-4" />
+              <IconPlus className="h-3.5 w-3.5" />
               Add
             </button>
           ) : null}
@@ -562,11 +575,56 @@ export function AdminLayout({
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 pb-6 sm:px-6 lg:px-8 lg:pb-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain px-4 pb-24 sm:px-6 lg:px-8 lg:pb-8"
         >
           {children}
         </main>
       </div>
+
+      <MobileBottomNav
+        hidden={mobileOpen}
+        items={[
+          { id: "overview", label: "Overview", icon: <IconHome className="h-5 w-5" /> },
+          {
+            id: "pendingDonations",
+            label: "Pending",
+            icon: <IconBell className="h-5 w-5" />,
+            badge: pendingDonationCount,
+          },
+          { id: "donationManagement", label: "Donations", icon: <IconTable className="h-5 w-5" /> },
+          {
+            id: "memberManagement",
+            label: "Members",
+            icon: <IconUsers className="h-5 w-5" />,
+            badge: pendingMemberCount,
+          },
+          {
+            id: "profile",
+            label: "Profile",
+            icon: adminProfileImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={adminProfileImage} alt="" className="h-5 w-5 rounded-full object-cover" />
+            ) : (
+              <IconUser className="h-5 w-5" />
+            ),
+          },
+        ]}
+        activeId={
+          activePanel === "recent" ||
+          activePanel === "monthly" ||
+          activePanel === "add"
+            ? "donationManagement"
+            : activePanel === "memberMessaging"
+              ? "memberManagement"
+              : activePanel
+        }
+        onSelect={(id) => {
+          onPanelChange(id);
+          setMobileOpen(false);
+          setSearchOpen(false);
+          setHeaderSearchFocused(false);
+        }}
+      />
 
       {searchOpen ? (
         <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">

@@ -19,6 +19,7 @@ import { FlashBanner } from "@/components/flash-banner";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
 import type { DashboardNotification } from "@/lib/dashboard-notifications";
 import type { DashboardSearchResult } from "@/lib/dashboard-search";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
 const CANVAS = "#eef1f6";
 
@@ -347,73 +348,89 @@ export function DashboardLayout({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Mobile wavy header */}
-        <header className="relative z-30 shrink-0 bg-emerald-900 lg:hidden">
-          <div className="flex items-center gap-2.5 px-4 pb-5 pt-4">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/30"
-              aria-label="Open menu"
-            >
-              <IconMenu className="h-5 w-5" />
-            </button>
+        {/* Mobile app-bar */}
+        <header className="relative z-30 shrink-0 lg:hidden">
+          {/* Gradient background */}
+          <div className="bg-gradient-to-b from-emerald-900 to-emerald-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
+            {/* Top row: hamburger, greeting, notification, avatar */}
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm"
+              >
+                <Image src="/logo.png" alt="WMAD" width={24} height={24} className="h-6 w-6 object-contain" />
+              </Link>
 
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">
+                  Hello, {firstName} 👋
+                </p>
+                <p className="truncate text-[11px] text-emerald-200/80">
+                  {userEmail}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm"
+                aria-label="Notifications"
+                aria-expanded={notificationsOpen}
+                onClick={() => {
+                  setSearchOpen(false);
+                  const willOpen = !notificationsOpen;
+                  setNotificationsOpen(willOpen);
+                  if (willOpen) onNotificationsOpened();
+                }}
+              >
+                <IconBell className="h-5 w-5" />
+                {unreadNotificationCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-emerald-900">
+                    {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onPanelChange("profile")}
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
+                aria-label="My profile"
+              >
+                {profileImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={profileImage} alt="" className="h-full w-full object-cover rounded-full" />
+                ) : (
+                  <IconUser className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+
+            {/* Search pill */}
             <button
               type="button"
               onClick={() => {
                 setNotificationsOpen(false);
                 setSearchOpen(true);
               }}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-emerald-950/45 px-4 text-left ring-1 ring-white/10"
+              className="mt-3 flex h-11 w-full items-center gap-3 rounded-xl bg-white/10 px-4 text-left backdrop-blur-sm ring-1 ring-white/10"
             >
-              <span className="min-w-0 flex-1 truncate text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
-                Search
+              <IconSearch className="h-4 w-4 shrink-0 text-white/60" />
+              <span className="min-w-0 flex-1 truncate text-sm text-white/50">
+                Search donations, posts…
               </span>
-              <IconSearch className="h-4 w-4 shrink-0 text-white" />
-            </button>
-
-            <button
-              type="button"
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lime-300"
-              aria-label="Notifications"
-              aria-expanded={notificationsOpen}
-              onClick={() => {
-                setSearchOpen(false);
-                const willOpen = !notificationsOpen;
-                setNotificationsOpen(willOpen);
-                if (willOpen) onNotificationsOpened();
-              }}
-            >
-              <IconBell className="h-6 w-6" />
-              {unreadNotificationCount > 0 ? (
-                <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-emerald-900" />
-              ) : null}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onPanelChange("profile")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
-              aria-label="My profile"
-            >
-              {profileImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={profileImage} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <IconUser className="h-5 w-5" />
-              )}
             </button>
           </div>
+
+          {/* Curved separator */}
           <svg
-            className="block h-7 w-full text-[#eef1f6]"
-            viewBox="0 0 400 28"
+            className="block h-5 w-full text-[#eef1f6]"
+            viewBox="0 0 400 20"
             preserveAspectRatio="none"
             aria-hidden
           >
             <path
               fill="currentColor"
-              d="M0 12 C70 28 130 0 200 14 C270 28 330 2 400 16 L400 28 L0 28 Z"
+              d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z"
             />
           </svg>
         </header>
@@ -571,17 +588,17 @@ export function DashboardLayout({
         ) : null}
 
         {/* Mobile panel title + primary CTA */}
-        <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-1 lg:hidden">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-emerald-950">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2 lg:hidden">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-slate-900">
             {PANEL_TITLES[activePanel]}
           </h2>
           {activePanel !== "donate" ? (
             <button
               type="button"
               onClick={() => onPanelChange("donate")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-emerald-900 px-4 text-xs font-semibold text-white shadow-md shadow-emerald-900/25"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
             >
-              <IconPlus className="h-4 w-4" />
+              <IconPlus className="h-3.5 w-3.5" />
               Donate
             </button>
           ) : null}
@@ -589,11 +606,43 @@ export function DashboardLayout({
 
         <main
           ref={mainRef}
-          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-6 sm:px-6 lg:px-8 lg:pb-8"
+          className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-24 sm:px-6 lg:px-8 lg:pb-8"
         >
           {children}
         </main>
       </div>
+
+      <MobileBottomNav
+        hidden={mobileOpen}
+        items={[
+          { id: "overview", label: "Overview", icon: <IconHome className="h-5 w-5" /> },
+          { id: "donate", label: "Donate", icon: <IconPlus className="h-5 w-5" /> },
+          {
+            id: "history",
+            label: "History",
+            icon: <IconTable className="h-5 w-5" />,
+            badge: pendingDonationCount,
+          },
+          { id: "recent", label: "Recent", icon: <IconRefresh className="h-5 w-5" /> },
+          {
+            id: "profile",
+            label: "Profile",
+            icon: profileImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profileImage} alt="" className="h-5 w-5 rounded-full object-cover" />
+            ) : (
+              <IconUser className="h-5 w-5" />
+            ),
+          },
+        ]}
+        activeId={activePanel === "monthly" ? "recent" : activePanel}
+        onSelect={(id) => {
+          onPanelChange(id);
+          setMobileOpen(false);
+          setSearchOpen(false);
+          setNotificationsOpen(false);
+        }}
+      />
 
       {searchOpen ? (
         <div className="fixed inset-0 z-[120] flex flex-col justify-end sm:items-end sm:justify-start sm:p-4 sm:pt-[4.75rem]">

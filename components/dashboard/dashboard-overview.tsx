@@ -160,41 +160,70 @@ export function DashboardOverview({
         {recentDonations.length === 0 ? (
           <AdminEmptyState message="No donations yet. Submit your first gift to get started." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-left text-slate-400">
-                  <th className="pb-3 pr-4 font-semibold">Amount</th>
-                  <th className="pb-3 pr-4 font-semibold">Payment</th>
-                  <th className="pb-3 pr-4 font-semibold">Date</th>
-                  <th className="pb-3 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentDonations.slice(0, 6).map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-slate-100 transition last:border-0 hover:bg-emerald-50/30"
-                  >
-                    <td className="py-3.5 pr-4 font-semibold text-emerald-700">
-                      ${row.amount.toFixed(2)}
-                    </td>
-                    <td className="py-3.5 pr-4 text-slate-600">{row.paymentType}</td>
-                    <td className="py-3.5 pr-4 text-slate-600">
+          <>
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-400">
+                    <th className="pb-3 pr-4 font-semibold">Amount</th>
+                    <th className="pb-3 pr-4 font-semibold">Payment</th>
+                    <th className="pb-3 pr-4 font-semibold">Date</th>
+                    <th className="pb-3 font-semibold">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentDonations.slice(0, 6).map((row) => (
+                    <tr
+                      key={row.id}
+                      className="border-b border-slate-100 transition last:border-0 hover:bg-emerald-50/30"
+                    >
+                      <td className="py-3.5 pr-4 font-semibold text-emerald-700">
+                        ${row.amount.toFixed(2)}
+                      </td>
+                      <td className="py-3.5 pr-4 text-slate-600">{row.paymentType}</td>
+                      <td className="py-3.5 pr-4 text-slate-600">
+                        {new Date(row.createdAt).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="py-3.5">
+                        <AdminDonationStatusBadge status={row.status} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile card list */}
+            <ul className="divide-y divide-slate-100 sm:hidden">
+              {recentDonations.slice(0, 6).map((row) => (
+                <li key={row.id} className="flex items-center gap-3 py-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm ${
+                    row.status === "APPROVED" ? "bg-emerald-100" : "bg-amber-100"
+                  }`}>
+                    {row.status === "APPROVED" ? "✅" : "⏳"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-slate-900">${row.amount.toFixed(2)}</p>
+                      <AdminDonationStatusBadge status={row.status} />
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {row.paymentType} ·{" "}
                       {new Date(row.createdAt).toLocaleDateString(undefined, {
                         month: "short",
                         day: "numeric",
-                        year: "numeric",
                       })}
-                    </td>
-                    <td className="py-3.5">
-                      <AdminDonationStatusBadge status={row.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </AdminCard>
     </div>

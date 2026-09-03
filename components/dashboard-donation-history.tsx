@@ -178,21 +178,29 @@ export function DashboardDonationHistory({
   const sheetTitleId =
     sheet?.mode === "delete" ? "delete-donation-sheet-title" : "edit-donation-sheet-title";
 
-  const cardClass = embedded
-    ? "rounded-[1.25rem] border border-slate-200/70 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.04)]"
-    : "rounded-bl-[3rem] rounded-tr-3xl border border-slate-200 bg-white p-6 shadow-sm";
-
   return (
-    <div className={cardClass}>
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-emerald-950">
-        Donation History
-      </h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Approved donations and pending requests.
-      </p>
+    <div className="space-y-4">
+      {/* Header card */}
+      <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-lg shadow-emerald-600/15">
+        <div className="flex items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+            <span className="text-xl">📋</span>
+          </div>
+          <div>
+            <h2 className="text-lg font-bold">Donation History</h2>
+            <p className="mt-0.5 text-sm text-emerald-100">
+              Approved donations and pending requests.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {pendingDonations.length > 0 ? (
-        <div className="mt-4 rounded-bl-2xl rounded-tr-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          You have {pendingDonations.length} donation request(s) waiting for admin approval.
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-200 text-sm">⏳</span>
+          <p className="text-sm font-medium text-amber-800">
+            {pendingDonations.length} request{pendingDonations.length > 1 ? "s" : ""} waiting for approval
+          </p>
         </div>
       ) : null}
       {!onActionFlash && (error || (formError && !sheetOpen)) ? (
@@ -202,42 +210,70 @@ export function DashboardDonationHistory({
             setError("");
             setFormError("");
           }}
-          className="mt-3 rounded-lg"
+          className="rounded-xl"
         >
           {error || formError}
         </FlashBanner>
       ) : null}
       {!onActionFlash && message ? (
-        <FlashBanner variant="success" onDismiss={() => setMessage("")} className="mt-3 rounded-lg">
+        <FlashBanner variant="success" onDismiss={() => setMessage("")} className="rounded-xl">
           {message}
         </FlashBanner>
       ) : null}
-      <div className="mt-4">
+
+      {/* Donation cards list */}
+      <div className="rounded-2xl border border-slate-200/60 bg-white shadow-sm">
         {donations.length === 0 ? (
-          <p className="text-gray-500">No donations yet.</p>
+          <div className="flex flex-col items-center py-12 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-2xl">📭</span>
+            <p className="mt-3 text-sm font-medium text-slate-500">No donations yet</p>
+            <p className="mt-1 text-xs text-slate-400">Your donation history will appear here</p>
+          </div>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <ul className="divide-y divide-slate-100">
             {donations.map((donation) => (
-              <li key={donation.id} className="flex flex-col gap-2">
-                <DonationReceiptCard
-                  amount={donation.amount}
-                  donorName={userName}
-                  donorEmail={userEmail}
-                  showDonorAvatar={false}
-                  paymentType={donation.paymentType}
-                  accountNumber={donation.accountNumber}
-                  note={donation.note}
-                  createdAt={donation.createdAt}
-                  proofImageUrl={donation.proofImageUrl}
-                  status={donation.status}
-                />
+              <li key={donation.id} className="p-4">
+                <div className="flex items-start gap-3">
+                  <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm ${
+                    donation.status === "APPROVED"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-amber-100 text-amber-700"
+                  }`}>
+                    {donation.status === "APPROVED" ? "✅" : "⏳"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-base font-bold text-slate-900">${donation.amount.toFixed(2)}</p>
+                      <span className={`rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase ${
+                        donation.status === "APPROVED"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}>
+                        {donation.status}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {donation.paymentType} · {donation.accountNumber}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                      {new Date(donation.createdAt).toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })}
+                    </p>
+                    {donation.note ? (
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-500">{donation.note}</p>
+                    ) : null}
+                  </div>
+                </div>
                 {donation.status === "PENDING" ? (
-                  <div className="flex flex-wrap gap-2">
+                  <div className="mt-3 flex gap-2 pl-13">
                     <button
                       type="button"
                       disabled={busyId !== null}
                       onClick={() => startEdit(donation)}
-                      className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+                      className="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                     >
                       Edit
                     </button>
@@ -245,7 +281,7 @@ export function DashboardDonationHistory({
                       type="button"
                       disabled={busyId !== null}
                       onClick={() => startDelete(donation)}
-                      className="flex-1 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-800 hover:bg-red-100 disabled:opacity-50"
+                      className="flex-1 rounded-xl border border-red-200 bg-red-50 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                     >
                       Delete
                     </button>

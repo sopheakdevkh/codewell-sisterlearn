@@ -275,7 +275,7 @@ export function AdminLayout({
         className="flex shrink-0 items-center gap-3 px-4 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
+        <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
           <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
         </div>
         <div>

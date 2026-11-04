@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { DonorLoginPage } from "@/components/donor-login-page";
 
-export default function LoginRedirectPage() {
-  redirect("/");
+export default function LoginPage() {
+  return <DonorLoginPage />;
 }

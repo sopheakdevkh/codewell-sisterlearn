@@ -20,14 +20,44 @@ const battambang = Battambang({
 });
 
 export const metadata: Metadata = {
-  title: "WMAD DONATE | Donation platform for WMAD",
+  title: "WMAD Donate Portal | Empowering 1st Generation Students",
+  description:
+    "Support vocational training and higher education for Cambodian first-generation students through WMAD in direct partnership with PSE (Pour un Sourire d'Enfant).",
+  metadataBase: new URL("https://donate.wmad.org"),
   icons: {
     icon: "/logo.png",
   },
-  description: "Donation platform for WMAD",
+  openGraph: {
+    title: "WMAD Donate Portal | Empowering 1st Generation Students",
+    description:
+      "100% of contributions directly support vocational education and student sponsorships in Cambodia via PSE (Pour un Sourire d'Enfant).",
+    url: "https://donate.wmad.org",
+    siteName: "WMAD Donate",
+    images: [
+      {
+        url: "/images/auth-bg.jpg",
+        width: 1200,
+        height: 630,
+        alt: "WMAD Donate Portal - Support 1st Generation Students",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WMAD Donate Portal | Empowering 1st Generation Students",
+    description:
+      "100% of contributions directly support vocational education and student sponsorships in Cambodia via PSE (Pour un Sourire d'Enfant).",
+    images: ["/images/auth-bg.jpg"],
+  },
+  other: {
+    title: "WMAD Donate Portal | Empowering 1st Generation Students",
+  },
 };
 
 export const viewport: Viewport = {
+  themeColor: "#0B3B24",
   width: "device-width",
   initialScale: 1,
   interactiveWidget: "resizes-content",

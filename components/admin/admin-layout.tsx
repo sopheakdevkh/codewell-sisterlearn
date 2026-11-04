@@ -271,12 +271,12 @@ export function AdminLayout({
   const sidebarInner = (
     <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col">
       <Link
-        href="/"
+        href="/admin"
         className="flex shrink-0 items-center gap-3 px-4 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
-        <div className="flex h-24 w-24 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-          <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
+          <Image src="/logo.png" alt="" width={28} height={28} className="h-24 w-24 object-contain" />
         </div>
         <div>
           <p className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-white">

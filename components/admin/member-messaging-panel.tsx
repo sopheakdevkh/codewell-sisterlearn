@@ -6,9 +6,9 @@ import {
   AdminSectionHeader,
   adminInputClass,
   adminPrimaryBtnClass,
-  adminSelectClass,
   adminTextareaClass,
 } from "@/components/admin/admin-ui";
+import { Dropdown } from "@/components/ui/dropdown";
 import { FlashBanner } from "@/components/flash-banner";
 import type { UserNotificationItem, UserNotificationKind } from "@/lib/user-notifications";
 
@@ -68,7 +68,21 @@ export function MemberMessagingPanel({ memberUsers }: MemberMessagingPanelProps)
   };
 
   useEffect(() => {
-    void loadHistory();
+    let active = true;
+    fetch("/api/admin/user-notifications")
+      .then((res) => (res.ok ? (res.json() as Promise<UserNotificationItem[]>) : []))
+      .then((data) => {
+        if (active) setHistory(data);
+      })
+      .catch(() => {
+        if (active) setHistory([]);
+      })
+      .finally(() => {
+        if (active) setLoadingHistory(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSend = async () => {
@@ -110,8 +124,8 @@ export function MemberMessagingPanel({ memberUsers }: MemberMessagingPanelProps)
   return (
     <AdminCard padding="lg" className="!p-4 sm:!p-6 lg:!p-7">
       <AdminSectionHeader
-        title="Member Messages"
-        description="Send news or personal messages to one member or all approved members. They appear in the member dashboard notification bell."
+        title="Student Messages"
+        description="Send announcements or personal messages to one student or all approved Grade 9 students."
       />
 
       {message ? (
@@ -134,14 +148,14 @@ export function MemberMessagingPanel({ memberUsers }: MemberMessagingPanelProps)
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Send to
               </span>
-              <select
+              <Dropdown<"all" | "single">
                 value={recipientType}
-                onChange={(e) => setRecipientType(e.target.value as "all" | "single")}
-                className={adminSelectClass}
-              >
-                <option value="all">All approved members</option>
-                <option value="single">Single member</option>
-              </select>
+                onChange={setRecipientType}
+                options={[
+                  { value: "all", label: "All approved members" },
+                  { value: "single", label: "Single member" },
+                ]}
+              />
             </label>
 
             {recipientType === "single" ? (
@@ -149,18 +163,19 @@ export function MemberMessagingPanel({ memberUsers }: MemberMessagingPanelProps)
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Member
                 </span>
-                <select
+                <Dropdown
                   value={selectedUserId}
-                  onChange={(e) => setSelectedUserId(e.target.value)}
-                  className={adminSelectClass}
-                >
-                  <option value="">Select member</option>
-                  {sortedMembers.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.name} ({member.email})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setSelectedUserId}
+                  placeholder="Select member"
+                  searchable
+                  searchPlaceholder="Search name or email…"
+                  emptyMessage="No matching members"
+                  options={sortedMembers.map((member) => ({
+                    value: String(member.id),
+                    label: member.name,
+                    description: member.email,
+                  }))}
+                />
               </label>
             ) : null}
 
@@ -168,14 +183,14 @@ export function MemberMessagingPanel({ memberUsers }: MemberMessagingPanelProps)
               <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                 Type
               </span>
-              <select
+              <Dropdown<UserNotificationKind>
                 value={kind}
-                onChange={(e) => setKind(e.target.value as UserNotificationKind)}
-                className={adminSelectClass}
-              >
-                <option value="news">News / announcement</option>
-                <option value="message">Personal message</option>
-              </select>
+                onChange={setKind}
+                options={[
+                  { value: "news", label: "News / announcement" },
+                  { value: "message", label: "Personal message" },
+                ]}
+              />
             </label>
 
             <label className="grid gap-1.5">

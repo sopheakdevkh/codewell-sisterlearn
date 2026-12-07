@@ -33,19 +33,24 @@ export async function POST(req: Request) {
     select: {
       id: true,
       role: true,
-      _count: { select: { donations: true } },
+      _count: {
+        select: {
+          lessonProgress: true,
+          assignmentSubmissions: true,
+        },
+      },
     },
   });
 
   if (!target || target.role !== "MEMBER") {
-    return Response.json({ error: "Member not found." }, { status: 404 });
+    return Response.json({ error: "Student not found." }, { status: 404 });
   }
 
-  if (target._count.donations > 0) {
+  if (target._count.lessonProgress > 0 || target._count.assignmentSubmissions > 0) {
     return Response.json(
       {
         error:
-          "Cannot delete a member with donation records. Disable the account instead, or remove donations first.",
+          "Cannot delete a student with learning progress or assignment submissions. Disable the account instead.",
       },
       { status: 409 },
     );

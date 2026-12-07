@@ -1,5 +1,5 @@
-import { DonorLoginPage } from "@/components/donor-login-page";
+import { KaPovLoginPage } from "@/components/kapov-login-page";
 
 export default function LoginPage() {
-  return <DonorLoginPage />;
+  return <KaPovLoginPage />;
 }

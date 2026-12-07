@@ -4,7 +4,15 @@ declare global {
   var prisma: PrismaClient | undefined;
 }
 
-const REQUIRED_DELEGATES = ["warmWish", "uploadedFile", "communityPost", "siteContent"] as const;
+const REQUIRED_DELEGATES = [
+  "user",
+  "uploadedFile",
+  "subject",
+  "chapter",
+  "videoLesson",
+  "studentLessonProgress",
+  "studentLessonBookmark",
+] as const;
 
 function hasDelegate(client: PrismaClient, key: (typeof REQUIRED_DELEGATES)[number]) {
   const delegate = (client as unknown as Record<string, unknown>)[key];

@@ -20,44 +20,17 @@ const battambang = Battambang({
 });
 
 export const metadata: Metadata = {
-  title: "WMAD Donate Portal | Empowering 1st Generation Students",
+  title: "SisterLearn | Grade 9 Video Learning Portal",
   description:
-    "Support vocational training and higher education for Cambodian first-generation students through WMAD in direct partnership with PSE (Pour un Sourire d'Enfant).",
-  metadataBase: new URL("https://donate.wmad.org"),
+    "Grade 9 YouTube video learning platform organized by subject, chapter, and lesson with Khmer & English support, progress tracking, materials, and assignments.",
   icons: {
-    icon: "/logo.png",
-  },
-  openGraph: {
-    title: "WMAD Donate Portal | Empowering 1st Generation Students",
-    description:
-      "100% of contributions directly support vocational education and student sponsorships in Cambodia via PSE (Pour un Sourire d'Enfant).",
-    url: "https://donate.wmad.org",
-    siteName: "WMAD Donate",
-    images: [
-      {
-        url: "/images/auth-bg.jpg",
-        width: 1200,
-        height: 630,
-        alt: "WMAD Donate Portal - Support 1st Generation Students",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "WMAD Donate Portal | Empowering 1st Generation Students",
-    description:
-      "100% of contributions directly support vocational education and student sponsorships in Cambodia via PSE (Pour un Sourire d'Enfant).",
-    images: ["/images/auth-bg.jpg"],
-  },
-  other: {
-    title: "WMAD Donate Portal | Empowering 1st Generation Students",
+    icon: "/icon.png",
+    apple: "/icon.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B3B24",
+  themeColor: "#471979",
   width: "device-width",
   initialScale: 1,
   interactiveWidget: "resizes-content",

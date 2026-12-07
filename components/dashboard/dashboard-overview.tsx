@@ -1,229 +1,244 @@
 "use client";
 
-import type { DashboardDonationItem } from "@/components/dashboard-donation-history";
 import {
   AdminCard,
-  AdminDonationStatusBadge,
   AdminEmptyState,
   AdminSectionHeader,
   AdminStatCard,
+  LessonProgressBadge,
+  adminPrimaryBtnClass,
   adminSecondaryBtnClass,
 } from "@/components/admin/admin-ui";
-import {
-  DonationTrendChart,
-  TrackingBarChart,
-  TrackingPieChart,
-} from "@/components/admin/admin-charts";
-import type { BarChartPoint } from "@/components/admin/admin-charts";
+import { TrackingBarChart, TrackingPieChart } from "@/components/admin/admin-charts";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
+import { useLanguage } from "@/components/language-provider";
+import { formatDuration, pickLocalizedText } from "@/lib/video-learning";
+import type { StudentLessonDTO, SubjectDTO } from "@/lib/video-learning-db";
 
 type DashboardOverviewProps = {
-  total: number;
-  donationCount: number;
-  average: number;
-  pendingCount: number;
-  monthlyAmountBars: BarChartPoint[];
-  paymentTypeBars: BarChartPoint[];
-  statusCountBars: BarChartPoint[];
-  monthlyReport: Array<{
-    monthKey: string;
-    totalAmount: number;
-    donationCount: number;
-  }>;
-  recentGiftBars: BarChartPoint[];
-  recentDonations: DashboardDonationItem[];
+  subjects: SubjectDTO[];
+  lessons: StudentLessonDTO[];
+  dataSaver: boolean;
+  onOpenLesson: (lessonId: number) => void;
   onNavigate: (panel: DashboardPanel) => void;
 };
 
 export function DashboardOverview({
-  total,
-  donationCount,
-  average,
-  pendingCount,
-  monthlyAmountBars,
-  paymentTypeBars,
-  statusCountBars,
-  monthlyReport,
-  recentGiftBars,
-  recentDonations,
+  subjects,
+  lessons,
+  dataSaver,
+  onOpenLesson,
   onNavigate,
 }: DashboardOverviewProps) {
+  const { locale, t } = useLanguage();
+
+  const completedCount = lessons.filter((l) => l.progress.status === "COMPLETED").length;
+  const inProgressCount = lessons.filter((l) => l.progress.status === "IN_PROGRESS").length;
+  const notStartedCount = lessons.filter((l) => l.progress.status === "NOT_STARTED").length;
+  const overallPct =
+    lessons.length > 0
+      ? Math.round(
+          lessons.reduce((sum, l) => sum + l.progress.completionPercentage, 0) / lessons.length,
+        )
+      : 0;
+
+  const continueLesson =
+    lessons
+      .filter((l) => l.progress.status === "IN_PROGRESS")
+      .sort((a, b) => {
+        const at = a.progress.lastWatchedAt ? new Date(a.progress.lastWatchedAt).getTime() : 0;
+        const bt = b.progress.lastWatchedAt ? new Date(b.progress.lastWatchedAt).getTime() : 0;
+        return bt - at;
+      })[0] ?? lessons.find((l) => l.progress.status === "NOT_STARTED") ?? null;
+
+  const subjectBars = subjects.map((subject) => {
+    const subjLessons = lessons.filter((l) => l.subjectId === subject.id);
+    const avg =
+      subjLessons.length > 0
+        ? Math.round(
+            subjLessons.reduce((sum, l) => sum + l.progress.completionPercentage, 0) /
+              subjLessons.length,
+          )
+        : 0;
+    return {
+      label: pickLocalizedText(subject.titleEn, subject.titleKm, locale),
+      value: avg,
+    };
+  });
+
+  const statusPie = [
+    { label: t.student.status.COMPLETED, value: completedCount },
+    { label: t.student.status.IN_PROGRESS, value: inProgressCount },
+    { label: t.student.status.NOT_STARTED, value: notStartedCount },
+  ];
+
   return (
-    <div className="space-y-5 lg:space-y-6">
+    <div className="space-y-6">
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <AdminStatCard
-          label="Total Donations"
-          value={`$${total.toFixed(2)}`}
-          hint="All approved contributions"
-          variant="emerald"
+          label={t.student.stats.assignedLessons}
+          value={lessons.length}
+          hint={`${subjects.length} Grade 9 subjects`}
+          variant="brand"
         />
         <AdminStatCard
-          label="Donation Count"
-          value={donationCount}
-          hint="Approved records"
+          label={t.student.stats.completedLessons}
+          value={completedCount}
+          hint="Assignments unlocked"
           variant="sky"
         />
         <AdminStatCard
-          label="Average Gift"
-          value={`$${average.toFixed(2)}`}
-          hint="Per approved donation"
-          variant="slate"
-        />
-        <AdminStatCard
-          label="Pending Requests"
-          value={pendingCount}
-          hint="Waiting for admin review"
+          label={t.student.stats.inProgressLessons}
+          value={inProgressCount}
+          hint={`${notStartedCount} not started`}
           variant="amber"
         />
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
-        <AdminCard padding="lg" className="min-w-0 !rounded-[1.5rem]">
-          <div className="mb-5 lg:mb-6">
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-emerald-950 sm:text-xl">
-              Giving Dynamics
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Your approved donation totals and counts by month
-            </p>
-          </div>
-          <DonationTrendChart data={monthlyReport} />
-        </AdminCard>
-
-        <AdminCard className="flex flex-col !rounded-[1.5rem]">
-          <p className="text-sm font-medium text-slate-500">Your impact</p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold text-emerald-950 sm:text-4xl">
-            $
-            {total.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </p>
-          <p className="mt-1 text-xs text-slate-400">Total approved giving</p>
-          {pendingCount > 0 ? (
-            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              {pendingCount} request{pendingCount === 1 ? "" : "s"} awaiting
-              approval.
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => onNavigate("donate")}
-            className="mt-auto inline-flex w-full items-center justify-center rounded-full bg-emerald-900 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-900/20 transition hover:bg-emerald-800"
-          >
-            Submit New Donation
-          </button>
-        </AdminCard>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        <TrackingBarChart
-          title="Monthly Giving ($)"
-          unit="$"
-          data={monthlyAmountBars}
-          emptyMessage="No approved giving by month yet."
+        <AdminStatCard
+          label={t.student.stats.overallCompletion}
+          value={`${overallPct}%`}
+          hint="Average across lessons"
+          variant="slate"
         />
+      </section>
+
+      {continueLesson ? (
+        <AdminCard padding="lg" className="!rounded-[1.5rem]">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              {!dataSaver ? (
+                <div className="hidden h-20 w-36 shrink-0 overflow-hidden rounded-xl bg-slate-900 sm:block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={continueLesson.thumbnailUrl}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ) : null}
+              <div className="min-w-0">
+                <span className="inline-block rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-bold text-brand-800">
+                  {continueLesson.progress.status === "IN_PROGRESS"
+                    ? "Continue Learning"
+                    : "Recommended Next Lesson"}
+                </span>
+                <h2 className="mt-1 truncate font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 sm:text-xl">
+                  {pickLocalizedText(continueLesson.titleEn, continueLesson.titleKm, locale)}
+                </h2>
+                <p className="mt-0.5 truncate text-xs text-slate-500">
+                  {pickLocalizedText(
+                    continueLesson.subjectTitleEn,
+                    continueLesson.subjectTitleKm,
+                    locale,
+                  )}{" "}
+                  ·{" "}
+                  {pickLocalizedText(
+                    continueLesson.chapterTitleEn,
+                    continueLesson.chapterTitleKm,
+                    locale,
+                  )}{" "}
+                  · {formatDuration(continueLesson.durationSeconds)}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onOpenLesson(continueLesson.id)}
+                className={adminPrimaryBtnClass}
+              >
+                {continueLesson.progress.lastPositionSeconds > 5
+                  ? `${t.student.player.resumeVideo} ${formatDuration(
+                      continueLesson.progress.lastPositionSeconds,
+                    )}`
+                  : "Open Lesson"}
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate("lessons")}
+                className={adminSecondaryBtnClass}
+              >
+                Browse All
+              </button>
+            </div>
+          </div>
+        </AdminCard>
+      ) : (
+        <AdminEmptyState message="No lessons have been assigned to your account yet." />
+      )}
+
+      <section className="grid gap-6 xl:grid-cols-2">
         <TrackingBarChart
-          title="Giving by Payment Method ($)"
-          unit="$"
-          data={paymentTypeBars}
-          emptyMessage="No payment method data yet."
+          title="Subject Progress (%)"
+          unit="%"
+          data={subjectBars}
+          emptyMessage="No subject progress yet."
         />
         <TrackingPieChart
-          title="Your Donation Status (count)"
-          data={statusCountBars}
-          emptyMessage="No donation records yet."
+          title="Lesson Completion Status"
+          data={statusPie}
+          emptyMessage="No lessons available yet."
         />
       </section>
 
-      <TrackingBarChart
-        title="Recent Gift Amounts ($)"
-        unit="$"
-        data={recentGiftBars}
-        emptyMessage="No recent gifts yet."
-      />
-
-      <AdminCard padding="lg">
+      <AdminCard>
         <AdminSectionHeader
-          title="Recent Activity"
-          description="Your latest donation records and requests."
+          title="Your Video Lessons"
+          description="Organized by Grade 9 subject and chapter."
           action={
             <button
               type="button"
-              onClick={() => onNavigate("history")}
+              onClick={() => onNavigate("lessons")}
               className={adminSecondaryBtnClass}
             >
-              View all
+              View All Lessons
             </button>
           }
         />
-        {recentDonations.length === 0 ? (
-          <AdminEmptyState message="No donations yet. Submit your first gift to get started." />
+        {lessons.length === 0 ? (
+          <AdminEmptyState message="No published lessons available yet." />
         ) : (
-          <>
-            {/* Desktop table */}
-            <div className="hidden overflow-x-auto sm:block">
-              <table className="w-full min-w-[640px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 text-left text-slate-400">
-                    <th className="pb-3 pr-4 font-semibold">Amount</th>
-                    <th className="pb-3 pr-4 font-semibold">Payment</th>
-                    <th className="pb-3 pr-4 font-semibold">Date</th>
-                    <th className="pb-3 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recentDonations.slice(0, 6).map((row) => (
-                    <tr
-                      key={row.id}
-                      className="border-b border-slate-100 transition last:border-0 hover:bg-emerald-50/30"
-                    >
-                      <td className="py-3.5 pr-4 font-semibold text-emerald-700">
-                        ${row.amount.toFixed(2)}
-                      </td>
-                      <td className="py-3.5 pr-4 text-slate-600">{row.paymentType}</td>
-                      <td className="py-3.5 pr-4 text-slate-600">
-                        {new Date(row.createdAt).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </td>
-                      <td className="py-3.5">
-                        <AdminDonationStatusBadge status={row.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile card list */}
-            <ul className="divide-y divide-slate-100 sm:hidden">
-              {recentDonations.slice(0, 6).map((row) => (
-                <li key={row.id} className="flex items-center gap-3 py-3">
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm ${
-                    row.status === "APPROVED" ? "bg-emerald-100" : "bg-amber-100"
-                  }`}>
-                    {row.status === "APPROVED" ? "✅" : "⏳"}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {lessons.slice(0, 6).map((lesson) => (
+              <button
+                key={lesson.id}
+                type="button"
+                onClick={() => onOpenLesson(lesson.id)}
+                className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-3.5 text-left transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="truncate text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+                    {pickLocalizedText(lesson.subjectTitleEn, lesson.subjectTitleKm, locale)}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-bold text-slate-900">${row.amount.toFixed(2)}</p>
-                      <AdminDonationStatusBadge status={row.status} />
-                    </div>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {row.paymentType} ·{" "}
-                      {new Date(row.createdAt).toLocaleDateString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </p>
+                  <LessonProgressBadge
+                    status={lesson.progress.status}
+                    label={t.student.status[lesson.progress.status]}
+                  />
+                </div>
+                <p className="mt-1.5 line-clamp-2 font-semibold text-slate-900">
+                  {pickLocalizedText(lesson.titleEn, lesson.titleKm, locale)}
+                </p>
+                <p className="mt-1 truncate text-xs text-slate-500">
+                  {pickLocalizedText(lesson.chapterTitleEn, lesson.chapterTitleKm, locale)}
+                </p>
+                <div className="mt-auto pt-3">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full rounded-full bg-brand-600"
+                      style={{
+                        width: `${Math.min(100, lesson.progress.completionPercentage)}%`,
+                      }}
+                    />
                   </div>
-                </li>
-              ))}
-            </ul>
-          </>
+                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>{formatDuration(lesson.durationSeconds)}</span>
+                    <span>{lesson.progress.completionPercentage.toFixed(0)}%</span>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         )}
       </AdminCard>
     </div>

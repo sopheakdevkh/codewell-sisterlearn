@@ -4,7 +4,7 @@ export default function AdminRouteLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#f4f6f8]">
+    <div className="fixed inset-0 overflow-hidden bg-canvas">
       {children}
     </div>
   );

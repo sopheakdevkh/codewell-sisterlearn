@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 export type MobileBottomNavItem<T extends string> = {
   id: T;
   label: string;
+  /** Short label shown under the icon; `label` stays the accessible name. */
+  shortLabel?: string;
   icon: ReactNode;
   badge?: number;
 };
@@ -40,7 +42,7 @@ export function MobileBottomNav<T extends string>({
                 className={
                   "relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 transition-all duration-200 " +
                   (active
-                    ? "text-emerald-700"
+                    ? "text-brand-700"
                     : "text-slate-400 hover:text-slate-600")
                 }
                 aria-label={item.label}
@@ -48,14 +50,14 @@ export function MobileBottomNav<T extends string>({
               >
                 {/* Active indicator dot */}
                 {active ? (
-                  <span className="absolute -top-0.5 h-1 w-5 rounded-full bg-emerald-600" />
+                  <span className="absolute -top-0.5 h-1 w-5 rounded-full bg-brand-600" />
                 ) : null}
 
                 <span className={`flex h-6 w-6 items-center justify-center transition-transform duration-200 ${active ? "scale-110" : ""}`}>
                   {item.icon}
                 </span>
-                <span className={`truncate text-[10px] leading-none ${active ? "font-bold" : "font-medium"}`}>
-                  {item.label}
+                <span className={`w-full truncate text-center text-[10px] leading-tight ${active ? "font-bold" : "font-medium"}`}>
+                  {item.shortLabel ?? item.label}
                 </span>
 
                 {item.badge && item.badge > 0 ? (

@@ -1,5 +1,5 @@
 {
-  "name": "wmad-donate",
+  "name": "kapov-master",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -14,6 +14,7 @@
     "build:with-migrate": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.ts",
     "admin:create": "node scripts/create-admin.mjs",
     "member:create": "node scripts/create-member.mjs",
     "prisma:generate": "prisma generate",

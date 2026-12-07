@@ -5,64 +5,39 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   IconBell,
+  IconBookmark,
   IconChart,
   IconHome,
-  IconMenu,
-  IconPlus,
-  IconRefresh,
   IconSearch,
-  IconTable,
   IconUser,
+  IconVideo,
 } from "@/components/admin/admin-icons";
 import { LogoutButton } from "@/components/logout-button";
+import { useLanguage } from "@/components/language-provider";
 import { FlashBanner } from "@/components/flash-banner";
 import type { DashboardPanel } from "@/components/dashboard/dashboard-sidebar";
-import type { DashboardNotification } from "@/lib/dashboard-notifications";
+import type { DashboardNotification } from "@/lib/user-notifications";
 import type { DashboardSearchResult } from "@/lib/dashboard-search";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
-const CANVAS = "#eef1f6";
+const CANVAS = "var(--color-canvas)";
 
 type NavItem = {
   id: DashboardPanel;
   label: string;
   icon: ReactNode;
-  badgeKey?: "pending";
-};
-
-const MENU_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview", icon: <IconHome className="h-[18px] w-[18px]" /> },
-  { id: "donate", label: "Submit Donation", icon: <IconPlus className="h-[18px] w-[18px]" /> },
-  {
-    id: "history",
-    label: "Donation History",
-    icon: <IconTable className="h-[18px] w-[18px]" />,
-    badgeKey: "pending",
-  },
-  { id: "profile", label: "My Profile", icon: <IconUser className="h-[18px] w-[18px]" /> },
-];
-
-const REPORT_ITEMS: NavItem[] = [
-  { id: "recent", label: "Recent", icon: <IconRefresh className="h-[18px] w-[18px]" /> },
-  { id: "monthly", label: "Monthly Report", icon: <IconChart className="h-[18px] w-[18px]" /> },
-];
-
-const PANEL_TITLES: Record<DashboardPanel, string> = {
-  overview: "Dashboard",
-  donate: "Donate",
-  history: "History",
-  profile: "Profile",
-  recent: "Recent",
-  monthly: "Monthly Report",
+  badge?: number;
 };
 
 type DashboardLayoutProps = {
   userName: string;
-  userEmail: string;
   profileImage: string | null;
   activePanel: DashboardPanel;
   onPanelChange: (panel: DashboardPanel) => void;
-  pendingDonationCount: number;
+  inProgressCount: number;
+  bookmarkCount: number;
+  dataSaver: boolean;
+  onToggleDataSaver: () => void;
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   searchResults: DashboardSearchResult[];
@@ -96,7 +71,7 @@ function NotificationAvatar({
   }
 
   return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-emerald-100 text-sm font-bold text-emerald-800">
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-200 bg-brand-100 text-sm font-bold text-brand-800">
       {name.slice(0, 1).toUpperCase()}
     </div>
   );
@@ -112,17 +87,12 @@ function formatNotificationTime(value?: string) {
   });
 }
 
-/** Soft leaf motif at the foot of the sidebar (Smart-style decoration). */
 function SidebarDecor() {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 overflow-hidden opacity-40" aria-hidden>
-      <svg viewBox="0 0 260 180" className="absolute -bottom-6 -left-8 h-52 w-[120%] text-emerald-500/50" fill="currentColor">
+      <svg viewBox="0 0 260 180" className="absolute -bottom-6 -left-8 h-52 w-[120%] text-brand-500/50" fill="currentColor">
         <path d="M40 180c20-70 70-110 140-130-10 55-40 95-90 130H40z" />
         <path d="M90 180c15-45 45-75 95-95-5 40-25 70-65 95H90z" className="opacity-70" />
-        <path d="M20 120c35-20 55-10 70 25-30 5-55 15-70 35V120z" className="opacity-50" />
-        <ellipse cx="180" cy="40" rx="28" ry="14" transform="rotate(-35 180 40)" className="opacity-60" />
-        <ellipse cx="210" cy="70" rx="22" ry="11" transform="rotate(20 210 70)" className="opacity-45" />
-        <ellipse cx="150" cy="55" rx="18" ry="9" transform="rotate(-10 150 55)" className="opacity-40" />
       </svg>
     </div>
   );
@@ -131,12 +101,10 @@ function SidebarDecor() {
 function NavButton({
   item,
   active,
-  badge,
   onClick,
 }: {
   item: NavItem;
   active: boolean;
-  badge: number;
   onClick: () => void;
 }) {
   return (
@@ -145,71 +113,40 @@ function NavButton({
       onClick={onClick}
       className={`relative mx-3 flex w-[calc(100%-1.5rem)] items-center justify-between gap-2 py-3 pl-4 pr-4 text-left text-sm font-medium transition duration-200 ${
         active
-          ? "rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/25"
-          : "rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+          ? "rounded-full bg-gold-300 text-brand-950 shadow-md shadow-gold-300/25"
+          : "rounded-full text-white/75 hover:bg-white/10 hover:text-white"
       }`}
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span className={`shrink-0 ${active ? "text-emerald-950" : "text-white/70"}`}>
+        <span className={`shrink-0 ${active ? "text-brand-950" : "text-white/70"}`}>
           {item.icon}
         </span>
-        <span className={`truncate ${active ? "font-semibold text-emerald-950" : ""}`}>
+        <span className={`truncate ${active ? "font-semibold text-brand-950" : ""}`}>
           {item.label}
         </span>
       </span>
-      {badge > 0 ? (
+      {item.badge && item.badge > 0 ? (
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-            active ? "bg-emerald-950/15 text-emerald-950" : "bg-amber-300 text-amber-950"
+            active ? "bg-brand-950/15 text-brand-950" : "bg-amber-300 text-amber-950"
           }`}
         >
-          {badge}
+          {item.badge}
         </span>
       ) : null}
     </button>
   );
 }
 
-function NavSection({
-  title,
-  items,
-  activePanel,
-  badges,
-  onSelect,
-}: {
-  title: string;
-  items: NavItem[];
-  activePanel: DashboardPanel;
-  badges: { pending: number };
-  onSelect: (id: DashboardPanel) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-1 px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/70">
-        {title}
-      </p>
-      <nav className="space-y-0.5">
-        {items.map((item) => (
-          <NavButton
-            key={item.id}
-            item={item}
-            active={activePanel === item.id}
-            badge={item.badgeKey ? badges[item.badgeKey] : 0}
-            onClick={() => onSelect(item.id)}
-          />
-        ))}
-      </nav>
-    </div>
-  );
-}
-
 export function DashboardLayout({
   userName,
-  userEmail,
   profileImage,
   activePanel,
   onPanelChange,
-  pendingDonationCount,
+  inProgressCount,
+  bookmarkCount,
+  dataSaver,
+  onToggleDataSaver,
   searchQuery,
   onSearchQueryChange,
   searchResults,
@@ -225,6 +162,7 @@ export function DashboardLayout({
   onDismissActionError,
   children,
 }: DashboardLayoutProps) {
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -232,6 +170,32 @@ export function DashboardLayout({
   const mainRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const headerSearchRef = useRef<HTMLInputElement>(null);
+
+  const MENU_ITEMS: NavItem[] = [
+    { id: "overview", label: t.student.nav.overview, icon: <IconHome className="h-[18px] w-[18px]" /> },
+    {
+      id: "lessons",
+      label: t.student.nav.lessons,
+      icon: <IconVideo className="h-[18px] w-[18px]" />,
+      badge: inProgressCount,
+    },
+    {
+      id: "bookmarks",
+      label: t.student.nav.bookmarks,
+      icon: <IconBookmark className="h-[18px] w-[18px]" />,
+      badge: bookmarkCount,
+    },
+    { id: "progress", label: t.student.nav.progress, icon: <IconChart className="h-[18px] w-[18px]" /> },
+    { id: "profile", label: t.student.nav.profile, icon: <IconUser className="h-[18px] w-[18px]" /> },
+  ];
+
+  const PANEL_TITLES: Record<DashboardPanel, string> = {
+    overview: t.student.nav.overview,
+    lessons: t.student.nav.lessons,
+    bookmarks: t.student.nav.bookmarks,
+    progress: t.student.nav.progress,
+    profile: t.student.nav.profile,
+  };
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -244,7 +208,6 @@ export function DashboardLayout({
 
   useEffect(() => {
     if (!searchOpen && !notificationsOpen) return;
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSearchOpen(false);
@@ -252,77 +215,64 @@ export function DashboardLayout({
         setHeaderSearchFocused(false);
       }
     };
-
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [searchOpen, notificationsOpen]);
 
-  useEffect(() => {
-    if (!searchOpen && !notificationsOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [searchOpen, notificationsOpen]);
-
-  const badges = { pending: pendingDonationCount };
   const firstName = userName.split(" ")[0] || userName;
   const showHeaderResults = headerSearchFocused && searchQuery.trim().length > 0;
 
   const sidebarInner = (
     <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col">
       <Link
-        href="/"
+        href="/dashboard"
         className="flex shrink-0 items-center gap-3 px-4 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-          <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
+          <Image src="/sisterlearn-logo.png" alt="SisterLearn" width={28} height={28} className="h-7 w-7 object-contain" />
         </div>
         <div>
           <p className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-white">
-            WMAD DONATE
+            {t.brand.name}
           </p>
-          <p className="text-[11px] font-medium text-emerald-200/90">Donor Portal</p>
+          <p className="text-[11px] font-medium text-brand-200/90">{t.brand.studentPortal}</p>
         </div>
       </Link>
 
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-color:rgb(5_150_105/0.45)_transparent] [scrollbar-width:thin]">
-        <div className="space-y-5 pb-8">
-          <NavSection
-            title="Menu"
-            items={MENU_ITEMS}
-            activePanel={activePanel}
-            badges={badges}
-            onSelect={(id) => {
-              onPanelChange(id);
-              setMobileOpen(false);
-            }}
-          />
-          <NavSection
-            title="Reports"
-            items={REPORT_ITEMS}
-            activePanel={activePanel}
-            badges={badges}
-            onSelect={(id) => {
-              onPanelChange(id);
-              setMobileOpen(false);
-            }}
-          />
-        </div>
+        <p className="mb-1 px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-200/70">
+          Grade 9 Learning
+        </p>
+        <nav className="space-y-0.5 pb-8">
+          {MENU_ITEMS.map((item) => (
+            <NavButton
+              key={item.id}
+              item={item}
+              active={activePanel === item.id}
+              onClick={() => {
+                onPanelChange(item.id);
+                setMobileOpen(false);
+              }}
+            />
+          ))}
+        </nav>
       </div>
 
-      <div className="relative z-10 mt-auto shrink-0 space-y-2 px-4 pb-3 pt-3">
-        <LogoutButton />
-        <Link
-          href="/"
-          className="flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
+      <div className="relative z-10 mt-auto shrink-0 space-y-2.5 px-4 pb-3 pt-3">
+        <button
+          type="button"
+          onClick={onToggleDataSaver}
+          className={`flex w-full items-center justify-between rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+            dataSaver
+              ? "bg-amber-300 text-amber-950"
+              : "bg-white/10 text-white/85 hover:bg-white/15"
+          }`}
         >
-          Back to site
-        </Link>
+          <span>{t.student.player.dataSaverLabel}</span>
+          <span>{dataSaver ? "ON" : "OFF"}</span>
+        </button>
+        <LogoutButton />
       </div>
     </div>
   );
@@ -339,7 +289,7 @@ export function DashboardLayout({
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[250px] shrink-0 flex-col overflow-hidden bg-emerald-900 py-6 pl-2 pr-0 shadow-2xl shadow-emerald-950/30 transition-transform duration-300 lg:static lg:z-auto lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0 lg:rounded-r-[1.75rem] lg:rounded-l-2xl lg:shadow-xl ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-screen w-[250px] shrink-0 flex-col overflow-hidden bg-brand-900 py-6 pl-2 pr-0 shadow-2xl shadow-brand-950/30 transition-transform duration-300 lg:static lg:z-auto lg:my-3 lg:ml-3 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0 lg:rounded-r-[1.75rem] lg:rounded-l-2xl lg:shadow-xl ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -350,24 +300,17 @@ export function DashboardLayout({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile app-bar */}
         <header className="relative z-30 shrink-0 lg:hidden">
-          {/* Gradient background */}
-          <div className="bg-gradient-to-b from-emerald-900 to-emerald-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
-            {/* Top row: hamburger, greeting, notification, avatar */}
-            <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-b from-brand-900 to-brandblue-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
+            <div className="flex items-center gap-2.5">
               <Link
-                href="/"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm"
+                href="/dashboard"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-0.5 shadow-md shadow-black/20 ring-1 ring-white/40"
               >
-                <Image src="/logo.png" alt="WMAD" width={24} height={24} className="h-6 w-6 object-contain" />
+                <Image src="/sisterlearn-logo.png" alt="SisterLearn" width={44} height={44} priority className="h-11 w-11 object-contain" />
               </Link>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-white">
-                  Hello, {firstName} 👋
-                </p>
-                <p className="truncate text-[11px] text-emerald-200/80">
-                  {userEmail}
-                </p>
+                <p className="truncate text-xl font-bold leading-tight text-white">Hello, {firstName}</p>
               </div>
 
               <button
@@ -384,7 +327,7 @@ export function DashboardLayout({
               >
                 <IconBell className="h-5 w-5" />
                 {unreadNotificationCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-emerald-900">
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-brand-900">
                     {unreadNotificationCount > 9 ? "9+" : unreadNotificationCount}
                   </span>
                 ) : null}
@@ -393,45 +336,48 @@ export function DashboardLayout({
               <button
                 type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-950 text-white ring-2 ring-white/20"
                 aria-label="My profile"
               >
                 {profileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={profileImage} alt="" className="h-full w-full object-cover rounded-full" />
+                  <img src={profileImage} alt="" className="h-full w-full rounded-full object-cover" />
                 ) : (
                   <IconUser className="h-5 w-5" />
                 )}
               </button>
             </div>
 
-            {/* Search pill */}
-            <button
-              type="button"
-              onClick={() => {
-                setNotificationsOpen(false);
-                setSearchOpen(true);
-              }}
-              className="mt-3 flex h-11 w-full items-center gap-3 rounded-xl bg-white/10 px-4 text-left backdrop-blur-sm ring-1 ring-white/10"
-            >
-              <IconSearch className="h-4 w-4 shrink-0 text-white/60" />
-              <span className="min-w-0 flex-1 truncate text-sm text-white/50">
-                Search donations, posts…
-              </span>
-            </button>
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen(false);
+                  setSearchOpen(true);
+                }}
+                className="flex h-10 min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-white/10 px-3.5 text-left ring-1 ring-white/10 backdrop-blur-sm"
+              >
+                <IconSearch className="h-4 w-4 shrink-0 text-white/60" />
+                <span className="min-w-0 flex-1 truncate text-xs text-white/60">
+                  {t.student.filters.searchPlaceholder}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleDataSaver}
+                className={`h-10 shrink-0 rounded-xl px-3 text-xs font-bold transition ${
+                  dataSaver
+                    ? "bg-amber-300 text-amber-950"
+                    : "bg-white/10 text-white ring-1 ring-white/15"
+                }`}
+              >
+                {dataSaver ? "Data Saver: ON" : "Data Saver"}
+              </button>
+            </div>
           </div>
 
-          {/* Curved separator */}
-          <svg
-            className="block h-5 w-full text-[#eef1f6]"
-            viewBox="0 0 400 20"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path
-              fill="currentColor"
-              d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z"
-            />
+          <svg className="block h-5 w-full text-[#eef1f6]" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden>
+            <path fill="currentColor" d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z" />
           </svg>
         </header>
 
@@ -440,17 +386,17 @@ export function DashboardLayout({
           <div className="flex items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,28rem)_auto] lg:items-center lg:gap-6">
             <div className="min-w-0">
               <h1 className="truncate font-[family-name:var(--font-display)] text-xl font-bold text-slate-800 sm:text-2xl">
-                Welcome to WMAD
+                SisterLearn · Grade 9
               </h1>
               <p className="mt-0.5 truncate text-sm text-slate-500">
-                Hello, {firstName} · {userEmail}
+                Hello, {firstName}
               </p>
             </div>
 
             <div className="relative w-full">
               <div className="flex h-12 items-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200/70">
                 <label className="sr-only" htmlFor="dashboard-header-search">
-                  Search donations and posts
+                  {t.student.filters.searchPlaceholder}
                 </label>
                 <input
                   ref={headerSearchRef}
@@ -465,12 +411,12 @@ export function DashboardLayout({
                   onBlur={() => {
                     window.setTimeout(() => setHeaderSearchFocused(false), 150);
                   }}
-                  placeholder="Search donations, posts, cheer wall…"
+                  placeholder={t.student.filters.searchPlaceholder}
                   className="h-full min-w-0 flex-1 bg-transparent px-5 text-sm text-slate-800 outline-none placeholder:text-slate-400"
                 />
                 <button
                   type="button"
-                  className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white transition hover:bg-emerald-700"
+                  className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700"
                   aria-label="Search"
                   onClick={() => headerSearchRef.current?.focus()}
                 >
@@ -487,7 +433,7 @@ export function DashboardLayout({
                           <li key={result.key}>
                             <button
                               type="button"
-                              className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                              className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-50"
                               onMouseDown={(event) => event.preventDefault()}
                               onClick={() => {
                                 onSearchResultSelect(result);
@@ -510,9 +456,22 @@ export function DashboardLayout({
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
               <button
                 type="button"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:text-emerald-700"
+                onClick={onToggleDataSaver}
+                className={`inline-flex h-10 items-center rounded-full px-3.5 text-xs font-semibold shadow-sm ring-1 transition ${
+                  dataSaver
+                    ? "bg-amber-100 text-amber-900 ring-amber-300"
+                    : "bg-white text-slate-700 ring-slate-200/80 hover:bg-slate-50"
+                }`}
+              >
+                {t.student.player.dataSaverLabel}: {dataSaver ? "ON" : "OFF"}
+              </button>
+
+              <button
+                type="button"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:text-brand-700"
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
                 onClick={() => {
@@ -528,27 +487,13 @@ export function DashboardLayout({
                   <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#eef1f6]">
                     {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
                   </span>
-                ) : notifications.length > 0 ? (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-slate-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#eef1f6]">
-                    {notifications.length > 99 ? "99+" : notifications.length}
-                  </span>
                 ) : null}
               </button>
 
               <button
                 type="button"
-                onClick={() => onPanelChange("donate")}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700"
-                aria-label="Donate"
-              >
-                <IconPlus className="h-4 w-4" />
-                Donate
-              </button>
-
-              <button
-                type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white shadow-md shadow-emerald-950/30 ring-2 ring-white transition hover:ring-emerald-200"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-950 text-white shadow-md shadow-brand-950/30 ring-2 ring-white transition hover:ring-brand-200"
                 aria-label="My profile"
               >
                 {profileImage ? (
@@ -566,20 +511,12 @@ export function DashboardLayout({
           <div className="shrink-0 px-4 pb-2 sm:px-6 lg:px-8">
             <div className="space-y-2">
               {actionMessage && onDismissActionMessage ? (
-                <FlashBanner
-                  variant="success"
-                  onDismiss={onDismissActionMessage}
-                  className="rounded-2xl px-4 py-2.5"
-                >
+                <FlashBanner variant="success" onDismiss={onDismissActionMessage} className="rounded-2xl px-4 py-2.5">
                   {actionMessage}
                 </FlashBanner>
               ) : null}
               {actionError && onDismissActionError ? (
-                <FlashBanner
-                  variant="error"
-                  onDismiss={onDismissActionError}
-                  className="rounded-2xl px-4 py-2.5"
-                >
+                <FlashBanner variant="error" onDismiss={onDismissActionError} className="rounded-2xl px-4 py-2.5">
                   {actionError}
                 </FlashBanner>
               ) : null}
@@ -587,21 +524,10 @@ export function DashboardLayout({
           </div>
         ) : null}
 
-        {/* Mobile panel title + primary CTA */}
         <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-2 lg:hidden">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-slate-900">
             {PANEL_TITLES[activePanel]}
           </h2>
-          {activePanel !== "donate" ? (
-            <button
-              type="button"
-              onClick={() => onPanelChange("donate")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
-            >
-              <IconPlus className="h-3.5 w-3.5" />
-              Donate
-            </button>
-          ) : null}
         </div>
 
         <main
@@ -615,18 +541,23 @@ export function DashboardLayout({
       <MobileBottomNav
         hidden={mobileOpen}
         items={[
-          { id: "overview", label: "Overview", icon: <IconHome className="h-5 w-5" /> },
-          { id: "donate", label: "Donate", icon: <IconPlus className="h-5 w-5" /> },
+          { id: "overview", label: t.student.nav.overview, shortLabel: t.student.tabs.overview, icon: <IconHome className="h-5 w-5" /> },
           {
-            id: "history",
-            label: "History",
-            icon: <IconTable className="h-5 w-5" />,
-            badge: pendingDonationCount,
+            id: "lessons",
+            label: t.student.nav.lessons, shortLabel: t.student.tabs.lessons,
+            icon: <IconVideo className="h-5 w-5" />,
+            badge: inProgressCount,
           },
-          { id: "recent", label: "Recent", icon: <IconRefresh className="h-5 w-5" /> },
+          {
+            id: "bookmarks",
+            label: t.student.nav.bookmarks, shortLabel: t.student.tabs.bookmarks,
+            icon: <IconBookmark className="h-5 w-5" />,
+            badge: bookmarkCount,
+          },
+          { id: "progress", label: t.student.nav.progress, shortLabel: t.student.tabs.progress, icon: <IconChart className="h-5 w-5" /> },
           {
             id: "profile",
-            label: "Profile",
+            label: t.student.nav.profile, shortLabel: t.student.tabs.profile,
             icon: profileImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={profileImage} alt="" className="h-5 w-5 rounded-full object-cover" />
@@ -635,7 +566,7 @@ export function DashboardLayout({
             ),
           },
         ]}
-        activeId={activePanel === "monthly" ? "recent" : activePanel}
+        activeId={activePanel}
         onSelect={(id) => {
           onPanelChange(id);
           setMobileOpen(false);
@@ -661,7 +592,7 @@ export function DashboardLayout({
             <div className="mx-auto mb-3 mt-3 h-1 w-10 shrink-0 rounded-full bg-slate-200 sm:hidden" />
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
               <h2 id="dashboard-search-title" className="text-base font-semibold text-slate-900">
-                Search
+                Search Lessons
               </h2>
               <button
                 type="button"
@@ -671,20 +602,16 @@ export function DashboardLayout({
                 Close
               </button>
             </div>
-            <div className="px-4 pb-4">
-              <label className="sr-only" htmlFor="dashboard-search-input">
-                Search donations and posts
-              </label>
+            <div className="px-4 pb-4 pt-3">
               <input
                 ref={searchInputRef}
-                id="dashboard-search-input"
                 type="search"
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
-                placeholder="Search donations, posts, cheer wall…"
-                className="w-full rounded-full border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                placeholder={t.student.filters.searchPlaceholder}
+                className="w-full rounded-full border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
-              <div className="mt-3 min-h-0 max-h-64 overflow-y-auto">
+              <div className="mt-3 max-h-64 min-h-0 overflow-y-auto">
                 {searchQuery.trim() ? (
                   searchResults.length > 0 ? (
                     <ul className="space-y-1">
@@ -692,7 +619,7 @@ export function DashboardLayout({
                         <li key={result.key}>
                           <button
                             type="button"
-                            className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                            className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-50"
                             onClick={() => {
                               onSearchResultSelect(result);
                               setSearchOpen(false);
@@ -710,7 +637,7 @@ export function DashboardLayout({
                   )
                 ) : (
                   <p className="px-2 py-3 text-sm text-slate-500">
-                    Type an amount, status, or message.
+                    Type a lesson title, subject, or chapter.
                   </p>
                 )}
               </div>
@@ -739,11 +666,6 @@ export function DashboardLayout({
                 <h2 id="dashboard-notifications-title" className="text-base font-semibold text-slate-900">
                   Notifications
                 </h2>
-                {notifications.length > 0 ? (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
-                    {notifications.length}
-                  </span>
-                ) : null}
                 {unreadNotificationCount > 0 ? (
                   <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-600">
                     {unreadNotificationCount} new
@@ -762,7 +684,7 @@ export function DashboardLayout({
               {notifications.length > 0 ? (
                 <ul className="space-y-2">
                   {notifications.map((notification) => {
-                    const senderName = notification.senderName ?? "WMAD Admin";
+                    const senderName = notification.senderName ?? "SisterLearn Admin";
                     const sentAt = formatNotificationTime(notification.createdAt);
 
                     return (
@@ -770,7 +692,7 @@ export function DashboardLayout({
                         key={notification.id}
                         className={`rounded-xl border ${
                           notification.isUnread
-                            ? "border-emerald-200 bg-emerald-50/70"
+                            ? "border-brand-200 bg-brand-50/70"
                             : "border-slate-100 bg-white"
                         }`}
                       >
@@ -789,42 +711,20 @@ export function DashboardLayout({
                                 profileImage={notification.senderProfileImage ?? null}
                               />
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <p className="truncate text-xs font-semibold text-slate-700">
-                                      {senderName}
-                                    </p>
-                                    <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                                      {notification.title}
-                                    </p>
-                                  </div>
-                                  {notification.isUnread ? (
-                                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                                  ) : null}
-                                </div>
+                                <p className="truncate text-xs font-semibold text-slate-700">
+                                  {senderName}
+                                </p>
+                                <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                                  {notification.title}
+                                </p>
                                 <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
                                   {notification.message}
                                 </p>
-                                <div className="mt-2 flex flex-wrap items-center gap-2">
-                                  {notification.kind === "news" || notification.kind === "message" ? (
-                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
-                                      {notification.kind === "news" ? "News" : "Message"}
-                                    </span>
-                                  ) : null}
-                                  {notification.kind === "approved" ? (
-                                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
-                                      Approved
-                                    </span>
-                                  ) : null}
-                                  {notification.kind === "pending" ? (
-                                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">
-                                      Pending
-                                    </span>
-                                  ) : null}
-                                  {sentAt ? (
-                                    <span className="text-[10px] text-slate-400">{sentAt}</span>
-                                  ) : null}
-                                </div>
+                                {sentAt ? (
+                                  <span className="mt-1.5 block text-[10px] text-slate-400">
+                                    {sentAt}
+                                  </span>
+                                ) : null}
                               </div>
                             </div>
                           </button>
@@ -832,9 +732,9 @@ export function DashboardLayout({
                             <button
                               type="button"
                               onClick={() => onNotificationToggleRead(notification)}
-                              className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[6px] font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                              className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-semibold text-slate-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
                             >
-                              {notification.isUnread ? "Mark read" : "Mark unread"}
+                              {notification.isUnread ? "Read" : "Unread"}
                             </button>
                           ) : null}
                         </div>

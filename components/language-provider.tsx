@@ -24,7 +24,7 @@ function readStoredLocale(): Locale {
   return stored === "km" ? "km" : "en";
 }
 
-const LOCALE_CHANGE_EVENT = "wmad-locale-change";
+const LOCALE_CHANGE_EVENT = "kapov-locale-change";
 
 function subscribeLocale(onStoreChange: () => void) {
   window.addEventListener(LOCALE_CHANGE_EVENT, onStoreChange);

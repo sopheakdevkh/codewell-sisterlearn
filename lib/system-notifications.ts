@@ -19,22 +19,8 @@ export async function sendWelcomeNotification(userId: number, userName: string) 
   await createUserNotification(
     userId,
     adminId,
-    "Welcome to WMAD Donate!",
-    `Welcome, ${firstName}! Thank you for joining our alumni community. Submit donations, share posts, and stay updated from your dashboard.`,
-    "message",
-  );
-}
-
-export async function sendDonationApprovedNotification(
-  userId: number,
-  adminId: number,
-  amount: number,
-) {
-  await createUserNotification(
-    userId,
-    adminId,
-    "Donation approved",
-    `Your $${amount.toFixed(2)} donation was approved. Thank you for your generosity!`,
+    "Welcome to SisterLearn!",
+    `Welcome, ${firstName}! Browse your Grade 9 video lessons, track your learning progress, and unlock assignments after completing each lesson.`,
     "message",
   );
 }

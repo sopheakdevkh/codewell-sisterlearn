@@ -5,9 +5,10 @@ export type AdminSearchResult = {
   title: string;
   subtitle: string;
   panel: AdminPanel;
+  lessonId?: number;
 };
 
-type SearchMember = {
+type SearchStudent = {
   id: number;
   name: string;
   email: string;
@@ -15,18 +16,21 @@ type SearchMember = {
   status: string;
 };
 
-type SearchDonation = {
+type SearchLesson = {
   id: number;
-  amount: number;
-  status: string;
-  note: string | null;
-  user: { name: string; email: string };
+  titleEn: string;
+  titleKm: string;
+  subjectTitleEn: string;
+  subjectTitleKm: string;
+  chapterTitleEn: string;
+  chapterTitleKm: string;
+  isPublished: boolean;
 };
 
 export function buildAdminSearchResults(
   query: string,
-  members: SearchMember[],
-  donations: SearchDonation[],
+  students: SearchStudent[],
+  lessons: SearchLesson[],
   limit = 8,
 ): AdminSearchResult[] {
   const q = query.trim().toLowerCase();
@@ -34,37 +38,39 @@ export function buildAdminSearchResults(
 
   const results: AdminSearchResult[] = [];
 
-  for (const member of members) {
-    const haystack = [member.name, member.email, member.major ?? "", member.status]
-      .join(" ")
-      .toLowerCase();
-    if (!haystack.includes(q)) continue;
-
-    results.push({
-      key: `member-${member.id}`,
-      title: member.name,
-      subtitle: `${member.email} · ${member.status}`,
-      panel: "memberManagement",
-    });
-  }
-
-  for (const donation of donations) {
+  for (const lesson of lessons) {
     const haystack = [
-      donation.user.name,
-      donation.user.email,
-      donation.amount.toFixed(2),
-      donation.status,
-      donation.note ?? "",
+      lesson.titleEn,
+      lesson.titleKm,
+      lesson.subjectTitleEn,
+      lesson.subjectTitleKm,
+      lesson.chapterTitleEn,
+      lesson.chapterTitleKm,
     ]
       .join(" ")
       .toLowerCase();
     if (!haystack.includes(q)) continue;
 
     results.push({
-      key: `donation-${donation.id}`,
-      title: `${donation.user.name} — $${donation.amount.toFixed(2)}`,
-      subtitle: `${donation.status} · ${donation.user.email}`,
-      panel: donation.status === "PENDING" ? "pendingDonations" : "donationManagement",
+      key: `lesson-${lesson.id}`,
+      title: lesson.titleEn,
+      subtitle: `${lesson.subjectTitleEn} · ${lesson.chapterTitleEn} · ${lesson.isPublished ? "Published" : "Draft"}`,
+      panel: "lessons",
+      lessonId: lesson.id,
+    });
+  }
+
+  for (const student of students) {
+    const haystack = [student.name, student.email, student.major ?? "", student.status]
+      .join(" ")
+      .toLowerCase();
+    if (!haystack.includes(q)) continue;
+
+    results.push({
+      key: `student-${student.id}`,
+      title: student.name,
+      subtitle: `${student.email} · ${student.status}`,
+      panel: "memberManagement",
     });
   }
 

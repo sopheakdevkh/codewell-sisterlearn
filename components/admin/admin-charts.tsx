@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -16,19 +14,9 @@ import {
   YAxis,
 } from "recharts";
 
-type MonthlyPoint = {
-  monthKey: string;
-  totalAmount: number;
-  donationCount: number;
-};
-
 export type BarChartPoint = {
   label: string;
   value: number;
-};
-
-type DonationTrendChartProps = {
-  data: MonthlyPoint[];
 };
 
 type TrackingBarChartProps = {
@@ -45,24 +33,13 @@ type TrackingPieChartProps = {
   emptyMessage?: string;
 };
 
-const EMERALD = "#059669";
-const EMERALD_LIGHT = "#34d399";
-const AMBER = "#f59e0b";
-const SKY = "#0ea5e9";
+const BRAND = "#6c33b3";
+const AMBER = "#fcb40a";
+const SKY = "#014b94";
 const SLATE = "#64748b";
-const PIE_COLORS = [EMERALD, AMBER, SKY, "#a78bfa", "#fb7185", SLATE];
-
-function formatMonthLabel(monthKey: string) {
-  const [year, month] = monthKey.split("-");
-  const date = new Date(Number(year), Number(month) - 1, 1);
-  return date.toLocaleDateString(undefined, { month: "short" });
-}
+const PIE_COLORS = [BRAND, AMBER, SKY, "#bd9ae6", "#fb7185", SLATE];
 
 function defaultValueFormatter(value: number, unit?: string) {
-  if (unit === "$") {
-    if (value >= 1000) return `$${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
-    return `$${value.toFixed(value % 1 === 0 ? 0 : 2)}`;
-  }
   if (unit) return `${value}${unit}`;
   return String(value);
 }
@@ -101,83 +78,6 @@ const tooltipStyle = {
   fontSize: 12,
 };
 
-/** Area chart — Ably/Recharts style, dual series for amount + count. */
-export function DonationTrendChart({ data }: DonationTrendChartProps) {
-  const points = [...data]
-    .reverse()
-    .slice(-6)
-    .map((point) => ({
-      month: formatMonthLabel(point.monthKey),
-      amount: point.totalAmount,
-      count: point.donationCount,
-    }));
-
-  if (points.length === 0) {
-    return (
-      <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 text-sm text-slate-500">
-        No donation data yet
-      </div>
-    );
-  }
-
-  return (
-    <div className="h-48 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="donationAmountFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={EMERALD} stopOpacity={0.35} />
-              <stop offset="95%" stopColor={EMERALD} stopOpacity={0} />
-            </linearGradient>
-            <linearGradient id="donationCountFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={EMERALD_LIGHT} stopOpacity={0.45} />
-              <stop offset="95%" stopColor={EMERALD_LIGHT} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="rgb(226 232 240)" vertical={false} />
-          <XAxis
-            dataKey="month"
-            tick={{ fill: "rgb(148 163 184)", fontSize: 11 }}
-            axisLine={false}
-            tickLine={false}
-          />
-          <YAxis
-            tick={{ fill: "rgb(148 163 184)", fontSize: 11 }}
-            axisLine={false}
-            tickLine={false}
-            width={40}
-          />
-          <Tooltip
-            contentStyle={tooltipStyle}
-            formatter={(value, name) => {
-              const numeric = typeof value === "number" ? value : Number(value ?? 0);
-              if (name === "amount") return [`$${numeric.toFixed(2)}`, "Amount"];
-              return [numeric, "Donations"];
-            }}
-          />
-          <Area
-            type="monotone"
-            dataKey="amount"
-            stroke={EMERALD}
-            strokeWidth={2.5}
-            fillOpacity={1}
-            fill="url(#donationAmountFill)"
-          />
-          <Area
-            type="monotone"
-            dataKey="count"
-            stroke={EMERALD_LIGHT}
-            strokeWidth={2}
-            fillOpacity={1}
-            fill="url(#donationCountFill)"
-          />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
-  );
-}
-
-/** Bar chart — Ably/Recharts style. */
 export function TrackingBarChart({
   title,
   unit,
@@ -213,7 +113,7 @@ export function TrackingBarChart({
             tickLine={false}
             interval={0}
             tickFormatter={(label: string) =>
-              label.length > 10 ? `${label.slice(0, 9)}…` : label
+              label.length > 12 ? `${label.slice(0, 11)}…` : label
             }
           />
           <YAxis
@@ -230,14 +130,13 @@ export function TrackingBarChart({
               return [formatValue(numeric), title];
             }}
           />
-          <Bar dataKey="value" fill={EMERALD} radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Bar dataKey="value" fill={BRAND} radius={[6, 6, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
     </ChartShell>
   );
 }
 
-/** Pie chart — Ably/Recharts style. */
 export function TrackingPieChart({
   title,
   data,
@@ -286,43 +185,5 @@ export function TrackingPieChart({
         </PieChart>
       </ResponsiveContainer>
     </ChartShell>
-  );
-}
-
-/** Compact bar snapshot for quick analytics. */
-export function MiniDonationBars({ data }: DonationTrendChartProps) {
-  const points = [...data]
-    .slice(0, 14)
-    .reverse()
-    .map((point) => ({
-      month: formatMonthLabel(point.monthKey),
-      count: point.donationCount,
-    }));
-
-  if (points.length === 0) {
-    return (
-      <div className="flex h-32 items-center justify-center text-xs text-slate-500">
-        No data
-      </div>
-    );
-  }
-
-  return (
-    <div className="h-32 w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={points} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-          <XAxis dataKey="month" hide />
-          <YAxis hide />
-          <Tooltip
-            contentStyle={tooltipStyle}
-            formatter={(value) => {
-              const numeric = typeof value === "number" ? value : Number(value ?? 0);
-              return [numeric, "Donations"];
-            }}
-          />
-          <Bar dataKey="count" fill={EMERALD} radius={[4, 4, 0, 0]} maxBarSize={28} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
   );
 }

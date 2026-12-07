@@ -22,7 +22,7 @@ export function LogoutButton({ className }: { className?: string }) {
       disabled={loading}
       className={
         className ??
-        "inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-emerald-950 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition hover:bg-emerald-50 hover:text-red-700 disabled:opacity-60"
+        "inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-brand-950 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition hover:bg-brand-50 hover:text-red-700 disabled:opacity-60"
       }
     >
       <IconLogout className="h-4 w-4" />

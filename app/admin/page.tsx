@@ -1,20 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Prisma } from "@prisma/client";
 import { AdminWorkspace } from "@/components/admin-workspace";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-async function loadProfileImagesByUserIds(ids: number[]) {
-  const unique = [...new Set(ids.filter((id) => Number.isFinite(id)))];
-  if (unique.length === 0) {
-    return new Map<number, string | null>();
-  }
-  const rows = await prisma.$queryRaw<Array<{ id: number; profileImage: string | null }>>(
-    Prisma.sql`SELECT id, "profileImage" FROM "User" WHERE id IN (${Prisma.join(unique)})`,
-  );
-  return new Map(rows.map((r) => [r.id, r.profileImage]));
-}
+import { getAdminVideoLearningWorkspaceData } from "@/lib/video-learning-db";
 
 export default async function AdminPage() {
   const token = (await cookies()).get("token")?.value;
@@ -34,85 +23,55 @@ export default async function AdminPage() {
     redirect("/dashboard");
   }
 
-  const adminUser = await prisma.user.findUnique({
-    where: { id: payload.id },
-    select: { id: true, name: true, email: true, major: true, profileImage: true },
-  });
-
-  const memberManagementListRaw = await prisma.user.findMany({
-    where: { role: "MEMBER" },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      major: true,
-      profileImage: true,
-      status: true,
-      createdAt: true,
-    },
-  });
-
-  const memberUsersBase = memberManagementListRaw.filter((m) => m.status === "APPROVED");
-
-  const allDonationsRaw = await prisma.donation.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-        },
+  const [adminUser, studentListRaw, learningData] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: payload.id },
+      select: { id: true, name: true, email: true, major: true, profileImage: true },
+    }),
+    prisma.user.findMany({
+      where: { role: "MEMBER" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        major: true,
+        profileImage: true,
+        status: true,
+        createdAt: true,
       },
-    },
-  });
-
-  const profileMap = await loadProfileImagesByUserIds([
-    ...memberUsersBase.map((m) => m.id),
-    ...allDonationsRaw.map((d) => d.userId),
+    }),
+    getAdminVideoLearningWorkspaceData(),
   ]);
 
-  const memberUsers = memberUsersBase.map((m) => ({
-    ...m,
-    profileImage: profileMap.get(m.id) ?? null,
-  }));
-
-  const allDonations = allDonationsRaw.map((donation) => ({
-    id: donation.id,
-    amount: donation.amount,
-    status: donation.status,
-    paymentType: donation.paymentType,
-    accountNumber: donation.accountNumber,
-    proofImageUrl: donation.proofImageUrl,
-    note: donation.note,
-    createdAt: donation.createdAt.toISOString(),
-    user: {
-      id: donation.user.id,
-      name: donation.user.name,
-      email: donation.user.email,
-      profileImage: profileMap.get(donation.userId) ?? null,
-    },
-  }));
+  const approvedStudents = studentListRaw
+    .filter((s) => s.status === "APPROVED")
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      email: s.email,
+      profileImage: s.profileImage,
+    }));
 
   return (
     <AdminWorkspace
-        adminId={adminUser?.id ?? payload.id}
-        adminName={adminUser?.name ?? "Admin"}
-        adminEmail={adminUser?.email ?? ""}
-        adminMajor={adminUser?.major ?? null}
-        adminProfileImage={adminUser?.profileImage ?? null}
-        allDonations={allDonations}
-        memberManagementList={memberManagementListRaw.map((m) => ({
-          id: m.id,
-          name: m.name,
-          email: m.email,
-          major: m.major,
-          profileImage: m.profileImage,
-          status: m.status,
-          createdAt: m.createdAt.toISOString(),
-        }))}
-        memberUsers={memberUsers}
-      />
+      adminName={adminUser?.name ?? "Admin"}
+      adminEmail={adminUser?.email ?? ""}
+      adminMajor={adminUser?.major ?? null}
+      adminProfileImage={adminUser?.profileImage ?? null}
+      subjects={learningData.subjects}
+      lessons={learningData.lessons}
+      studentProgress={learningData.studentProgress}
+      studentManagementList={studentListRaw.map((s) => ({
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        major: s.major,
+        profileImage: s.profileImage,
+        status: s.status,
+        createdAt: s.createdAt.toISOString(),
+      }))}
+      approvedStudents={approvedStudents}
+    />
   );
 }

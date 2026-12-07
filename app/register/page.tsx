@@ -1,5 +1,5 @@
-import { DonorRegisterPage } from "@/components/donor-register-page";
+import { KaPovRegisterPage } from "@/components/kapov-register-page";
 
-export default function Register() {
-  return <DonorRegisterPage />;
+export default function RegisterPage() {
+  return <KaPovRegisterPage />;
 }

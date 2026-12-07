@@ -1,20 +1,19 @@
 import type { ReactNode } from "react";
 import {
   IconClock,
-  IconDollar,
   IconStack,
   IconTrending,
+  IconVideo,
 } from "@/components/admin/admin-icons";
+import type { ProgressStatusValue } from "@/lib/video-learning";
 
 export const adminInputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
-
-export const adminSelectClass = adminInputClass;
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20";
 
 export const adminTextareaClass = `${adminInputClass} min-h-[6rem] resize-y`;
 
 export const adminPrimaryBtnClass =
-  "inline-flex items-center justify-center rounded-bl-xl rounded-tr-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 hover:shadow-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center rounded-bl-xl rounded-tr-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20 transition hover:bg-brand-700 hover:shadow-brand-600/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const adminSecondaryBtnClass =
   "inline-flex items-center justify-center rounded-bl-xl rounded-tr-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60";
@@ -65,14 +64,14 @@ type AdminStatCardProps = {
   label: string;
   value: string | number;
   hint: string;
-  variant?: "emerald" | "amber" | "sky" | "slate";
+  variant?: "brand" | "amber" | "sky" | "slate";
 };
 
 const statVariants = {
-  emerald: {
-    card: "border-emerald-200/80 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white shadow-lg shadow-emerald-500/25",
-    label: "text-emerald-100",
-    hint: "text-emerald-100/90",
+  brand: {
+    card: "border-brand-200/80 bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/25",
+    label: "text-brand-100",
+    hint: "text-brand-100/90",
     icon: "bg-white/15 text-white",
   },
   amber: {
@@ -96,7 +95,7 @@ const statVariants = {
 } as const;
 
 const statIconComponents = {
-  emerald: IconDollar,
+  brand: IconVideo,
   amber: IconClock,
   sky: IconStack,
   slate: IconTrending,
@@ -166,20 +165,32 @@ export function AdminStatusBadge({ status }: AdminStatusBadgeProps) {
   );
 }
 
-type AdminDonationStatusBadgeProps = {
-  status: "PENDING" | "APPROVED";
+type LessonProgressBadgeProps = {
+  status: ProgressStatusValue;
+  label?: string;
 };
 
-export function AdminDonationStatusBadge({ status }: AdminDonationStatusBadgeProps) {
+export function LessonProgressBadge({ status, label }: LessonProgressBadgeProps) {
+  const styles =
+    status === "COMPLETED"
+      ? "bg-emerald-100 text-emerald-800 ring-emerald-200/70"
+      : status === "IN_PROGRESS"
+        ? "bg-amber-100 text-amber-800 ring-amber-200/70"
+        : "bg-slate-100 text-slate-700 ring-slate-200/80";
+
+  const text =
+    label ??
+    (status === "COMPLETED"
+      ? "Completed"
+      : status === "IN_PROGRESS"
+        ? "In Progress"
+        : "Not Started");
+
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
-        status === "PENDING"
-          ? "bg-amber-100 text-amber-800 ring-amber-200/60"
-          : "bg-emerald-100 text-emerald-800 ring-emerald-200/60"
-      }`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${styles}`}
     >
-      {status === "PENDING" ? "Pending" : "Approved"}
+      {text}
     </span>
   );
 }

@@ -6,6 +6,9 @@ import { FlashBanner } from "@/components/flash-banner";
 import type { ActionFlashHandler } from "@/lib/action-flash";
 import { pushActionFlash } from "@/lib/action-flash";
 import { runBottomSheetEnter } from "@/lib/bottom-sheet";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { useLanguage } from "@/components/language-provider";
+import { LogoutButton } from "@/components/logout-button";
 
 type Props = {
   initialName: string;
@@ -96,14 +99,14 @@ function ProfileAvatar({
       <img
         src={profileImage}
         alt="Profile"
-        className={`${px} ${ring} rounded-full border-2 border-emerald-200 object-cover shadow-lg`}
+        className={`${px} ${ring} rounded-full border-2 border-brand-200 object-cover shadow-lg`}
       />
     );
   }
 
   return (
     <div
-      className={`flex ${px} ${ring} items-center justify-center rounded-full border-2 border-emerald-200 bg-gradient-to-br from-emerald-400 to-emerald-600 font-bold text-white shadow-lg`}
+      className={`flex ${px} ${ring} items-center justify-center rounded-full border-2 border-brand-200 bg-gradient-to-br from-brand-400 to-brand-600 font-bold text-white shadow-lg`}
     >
       {name.trim() ? name.trim().slice(0, 1).toUpperCase() : "?"}
     </div>
@@ -123,7 +126,7 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-3 py-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
         {icon}
       </span>
       <div className="min-w-0 flex-1">
@@ -138,6 +141,30 @@ function InfoRow({
   );
 }
 
+function IconGlobe({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </svg>
+  );
+}
+
+function LanguageRow() {
+  const { t } = useLanguage();
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+        <IconGlobe className="h-4 w-4" />
+      </span>
+      <p className="min-w-0 flex-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        {t.language.label}
+      </p>
+      <LanguageSwitcher className="shrink-0" />
+    </div>
+  );
+}
+
 /* ── Main component ─────────────────────────────────────────────── */
 
 export function DashboardProfileSection({
@@ -146,7 +173,7 @@ export function DashboardProfileSection({
   initialMajor,
   initialProfileImage,
   embedded = false,
-  description: _description = "Update how your name, major, and photo appear on donations and the cheer wall.",
+  description = "Update your display name, Grade 9 class/track, and profile photo.",
   onProfileUpdated,
   onActionFlash,
 }: Props) {
@@ -305,14 +332,14 @@ export function DashboardProfileSection({
 
   const profileCard = (
     <div className="overflow-hidden rounded-[1.5rem] border border-slate-200/60 bg-white shadow-[0_8px_32px_rgba(15,23,42,0.06)]">
-      {/* Hero header with emerald gradient */}
-      <div className="relative h-36 bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 sm:h-44">
+      {/* Hero header with brand gradient */}
+      <div className="relative h-36 bg-gradient-to-br from-brand-500 via-brand-600 to-brandblue-700 sm:h-44">
         {/* Decorative circles */}
         <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/10" />
         <div className="absolute -bottom-4 left-10 h-20 w-20 rounded-full bg-white/5" />
         <div className="absolute right-16 top-8 h-10 w-10 rounded-full bg-white/8" />
 
-        {/* Emerald wave separator */}
+        {/* Wave separator */}
         <svg className="absolute inset-x-0 -bottom-px h-8 w-full text-white" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden>
           <path fill="currentColor" d="M0 20 C80 32 160 8 240 20 C320 32 360 16 400 22 L400 32 L0 32 Z" />
         </svg>
@@ -326,7 +353,7 @@ export function DashboardProfileSection({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-3 ring-white transition hover:bg-emerald-700"
+              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-3 ring-white transition hover:bg-brand-700"
               aria-label="Change photo"
               disabled={uploading}
             >
@@ -342,13 +369,14 @@ export function DashboardProfileSection({
             <h2 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
               {displayName}
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">WMAD Alumni · Donor</p>
+            <p className="mt-0.5 text-sm text-slate-500">SisterLearn · Grade 9</p>
+            <p className="mt-1 text-xs text-slate-400">{description}</p>
           </div>
 
           <button
             type="button"
             onClick={openEdit}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 sm:mt-0 sm:mb-1"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 sm:mt-0 sm:mb-1"
           >
             <IconEdit className="h-4 w-4" />
             Edit Profile
@@ -369,6 +397,7 @@ export function DashboardProfileSection({
             label="Major"
             value={displayMajor}
           />
+          <LanguageRow />
         </div>
 
         {/* Status badge */}
@@ -381,6 +410,9 @@ export function DashboardProfileSection({
             <p className="text-xs text-emerald-600">Your account is active and in good standing</p>
           </div>
         </div>
+
+        {/* Sign out */}
+        <LogoutButton className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-3 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 disabled:opacity-60" />
       </div>
     </div>
   );
@@ -425,7 +457,7 @@ export function DashboardProfileSection({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg ring-3 ring-white transition hover:bg-emerald-700"
+                className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-3 ring-white transition hover:bg-brand-700"
                 aria-label="Change photo"
                 disabled={uploading}
               >
@@ -457,7 +489,7 @@ export function DashboardProfileSection({
                 placeholder="Your display name"
                 disabled={saving}
                 autoComplete="name"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </label>
 
@@ -484,7 +516,7 @@ export function DashboardProfileSection({
                 onChange={(e) => setMajor(e.target.value)}
                 placeholder="e.g. Computer Science"
                 disabled={saving}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </label>
 
@@ -498,7 +530,7 @@ export function DashboardProfileSection({
                 onChange={(e) => setProfileImage(e.target.value)}
                 placeholder="https://... or /uploads/..."
                 disabled={saving}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
             </label>
           </div>
@@ -508,7 +540,7 @@ export function DashboardProfileSection({
             <button
               type="submit"
               disabled={saving || uploading}
-              className="flex-1 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:opacity-60"
+              className="flex-1 rounded-xl bg-brand-600 py-3 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>

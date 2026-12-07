@@ -43,7 +43,7 @@ export type DashboardNotification = {
   title: string;
   message: string;
   panel: DashboardPanel;
-  kind: "approved" | "pending" | UserNotificationKind;
+  kind: UserNotificationKind;
   serverId?: number;
   isUnread?: boolean;
   senderName?: string;
@@ -88,11 +88,11 @@ export function mapServerNotifications(items: UserNotificationItem[]): Dashboard
     id: `server-${item.id}`,
     title: item.title,
     message: item.body,
-    panel: item.title === "Donation approved" ? "history" : "overview",
+    panel: "lessons",
     kind: item.kind,
     serverId: item.id,
     isUnread: !item.readAt,
-    senderName: item.senderName ?? "WMAD Admin",
+    senderName: item.senderName ?? "SisterLearn Admin",
     senderProfileImage: item.senderProfileImage ?? null,
     createdAt: item.createdAt,
   }));

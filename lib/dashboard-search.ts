@@ -5,20 +5,23 @@ export type DashboardSearchResult = {
   title: string;
   subtitle: string;
   panel: DashboardPanel;
+  lessonId?: number;
 };
 
-type SearchDonation = {
+type SearchLesson = {
   id: number;
-  amount: number;
-  status: string;
-  paymentType: string;
-  note: string | null;
-  accountNumber: string;
+  titleEn: string;
+  titleKm: string;
+  subjectTitleEn: string;
+  subjectTitleKm: string;
+  chapterTitleEn: string;
+  chapterTitleKm: string;
+  progress: { status: string };
 };
 
 export function buildDashboardSearchResults(
   query: string,
-  donations: SearchDonation[],
+  lessons: SearchLesson[],
   limit = 8,
 ): DashboardSearchResult[] {
   const q = query.trim().toLowerCase();
@@ -26,23 +29,25 @@ export function buildDashboardSearchResults(
 
   const results: DashboardSearchResult[] = [];
 
-  for (const donation of donations) {
+  for (const lesson of lessons) {
     const haystack = [
-      donation.amount.toFixed(2),
-      donation.status,
-      donation.paymentType,
-      donation.note ?? "",
-      donation.accountNumber,
+      lesson.titleEn,
+      lesson.titleKm,
+      lesson.subjectTitleEn,
+      lesson.subjectTitleKm,
+      lesson.chapterTitleEn,
+      lesson.chapterTitleKm,
     ]
       .join(" ")
       .toLowerCase();
     if (!haystack.includes(q)) continue;
 
     results.push({
-      key: `donation-${donation.id}`,
-      title: `$${donation.amount.toFixed(2)} donation`,
-      subtitle: `${donation.status} · ${donation.paymentType}`,
-      panel: "history",
+      key: `lesson-${lesson.id}`,
+      title: lesson.titleEn,
+      subtitle: `${lesson.subjectTitleEn} · ${lesson.chapterTitleEn} · ${lesson.progress.status.replace("_", " ")}`,
+      panel: "lessons",
+      lessonId: lesson.id,
     });
   }
 

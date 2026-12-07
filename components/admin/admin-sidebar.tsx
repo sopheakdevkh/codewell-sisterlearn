@@ -1,10 +1,8 @@
 export type AdminPanel =
   | "overview"
-  | "pendingDonations"
-  | "donationManagement"
+  | "lessons"
+  | "subjects"
+  | "studentProgress"
   | "memberManagement"
-  | "add"
-  | "profile"
-  | "recent"
-  | "monthly"
-  | "memberMessaging";
+  | "memberMessaging"
+  | "profile";

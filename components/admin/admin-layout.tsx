@@ -4,79 +4,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LogoutButton } from "@/components/logout-button";
+import { useLanguage } from "@/components/language-provider";
 import {
   IconBell,
+  IconBook,
   IconChart,
-  IconClock,
   IconHome,
-  IconMenu,
   IconPlus,
-  IconRefresh,
   IconSearch,
-  IconTable,
   IconUser,
   IconUsers,
+  IconVideo,
 } from "@/components/admin/admin-icons";
 import type { AdminPanel } from "@/components/admin/admin-sidebar";
 import { FlashBanner } from "@/components/flash-banner";
 import type { AdminSearchResult } from "@/lib/admin-search";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 
-const CANVAS = "#eef1f6";
+const CANVAS = "var(--color-canvas)";
 
 type NavItem = {
   id: AdminPanel;
   label: string;
   icon: ReactNode;
-  badgeKey?: "pendingDonations" | "pendingMembers";
-};
-
-const MENU_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview", icon: <IconHome className="h-[18px] w-[18px]" /> },
-  {
-    id: "pendingDonations",
-    label: "Pending",
-    icon: <IconClock className="h-[18px] w-[18px]" />,
-    badgeKey: "pendingDonations",
-  },
-  {
-    id: "donationManagement",
-    label: "Donations",
-    icon: <IconTable className="h-[18px] w-[18px]" />,
-  },
-  {
-    id: "memberManagement",
-    label: "Members",
-    icon: <IconUsers className="h-[18px] w-[18px]" />,
-    badgeKey: "pendingMembers",
-  },
-  { id: "add", label: "Add Donation", icon: <IconPlus className="h-[18px] w-[18px]" /> },
-  { id: "profile", label: "My Profile", icon: <IconUser className="h-[18px] w-[18px]" /> },
-];
-
-const REPORT_ITEMS: NavItem[] = [
-  { id: "recent", label: "Recent", icon: <IconRefresh className="h-[18px] w-[18px]" /> },
-  { id: "monthly", label: "Monthly Report", icon: <IconChart className="h-[18px] w-[18px]" /> },
-];
-
-const COMMUNITY_ITEMS: NavItem[] = [
-  {
-    id: "memberMessaging",
-    label: "Messages",
-    icon: <IconBell className="h-[18px] w-[18px]" />,
-  },
-];
-
-const PANEL_TITLES: Record<AdminPanel, string> = {
-  overview: "Dashboard",
-  pendingDonations: "Pending",
-  donationManagement: "Donations",
-  memberManagement: "Members",
-  add: "Add Donation",
-  profile: "Profile",
-  recent: "Recent",
-  monthly: "Monthly Report",
-  memberMessaging: "Messages",
+  badgeKey?: "manualRequests" | "pendingStudents";
 };
 
 type AdminLayoutProps = {
@@ -84,8 +35,9 @@ type AdminLayoutProps = {
   adminProfileImage: string | null;
   activePanel: AdminPanel;
   onPanelChange: (panel: AdminPanel) => void;
-  pendingDonationCount: number;
-  pendingMemberCount: number;
+  onCreateLessonShortcut: () => void;
+  manualRequestCount: number;
+  pendingStudentCount: number;
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   searchResults: AdminSearchResult[];
@@ -102,15 +54,12 @@ function SidebarDecor() {
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 overflow-hidden opacity-40" aria-hidden>
       <svg
         viewBox="0 0 260 180"
-        className="absolute -bottom-6 -left-8 h-52 w-[120%] text-emerald-500/50"
+        className="absolute -bottom-6 -left-8 h-52 w-[120%] text-brand-500/50"
         fill="currentColor"
       >
         <path d="M40 180c20-70 70-110 140-130-10 55-40 95-90 130H40z" />
         <path d="M90 180c15-45 45-75 95-95-5 40-25 70-65 95H90z" className="opacity-70" />
         <path d="M20 120c35-20 55-10 70 25-30 5-55 15-70 35V120z" className="opacity-50" />
-        <ellipse cx="180" cy="40" rx="28" ry="14" transform="rotate(-35 180 40)" className="opacity-60" />
-        <ellipse cx="210" cy="70" rx="22" ry="11" transform="rotate(20 210 70)" className="opacity-45" />
-        <ellipse cx="150" cy="55" rx="18" ry="9" transform="rotate(-10 150 55)" className="opacity-40" />
       </svg>
     </div>
   );
@@ -133,22 +82,22 @@ function NavButton({
       onClick={onClick}
       className={`relative mx-3 flex w-[calc(100%-1.5rem)] items-center justify-between gap-2 py-3 pl-4 pr-4 text-left text-sm font-medium transition duration-200 ${
         active
-          ? "rounded-full bg-lime-300 text-emerald-950 shadow-md shadow-lime-300/25"
-          : "rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+          ? "rounded-full bg-gold-300 text-brand-950 shadow-md shadow-gold-300/25"
+          : "rounded-full text-white/75 hover:bg-white/10 hover:text-white"
       }`}
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span className={`shrink-0 ${active ? "text-emerald-950" : "text-white/70"}`}>
+        <span className={`shrink-0 ${active ? "text-brand-950" : "text-white/70"}`}>
           {item.icon}
         </span>
-        <span className={`truncate ${active ? "font-semibold text-emerald-950" : ""}`}>
+        <span className={`truncate ${active ? "font-semibold text-brand-950" : ""}`}>
           {item.label}
         </span>
       </span>
       {badge > 0 ? (
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-            active ? "bg-emerald-950/15 text-emerald-950" : "bg-amber-300 text-amber-950"
+            active ? "bg-brand-950/15 text-brand-950" : "bg-amber-300 text-amber-950"
           }`}
         >
           {badge}
@@ -168,12 +117,12 @@ function NavSection({
   title: string;
   items: NavItem[];
   activePanel: AdminPanel;
-  badges: { pendingDonations: number; pendingMembers: number };
+  badges: { manualRequests: number; pendingStudents: number };
   onSelect: (id: AdminPanel) => void;
 }) {
   return (
     <div>
-      <p className="mb-1 px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200/70">
+      <p className="mb-1 px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand-200/70">
         {title}
       </p>
       <nav className="space-y-0.5">
@@ -196,8 +145,9 @@ export function AdminLayout({
   adminProfileImage,
   activePanel,
   onPanelChange,
-  pendingDonationCount,
-  pendingMemberCount,
+  onCreateLessonShortcut,
+  manualRequestCount,
+  pendingStudentCount,
   searchQuery,
   onSearchQueryChange,
   searchResults,
@@ -208,6 +158,7 @@ export function AdminLayout({
   onDismissActionError,
   children,
 }: AdminLayoutProps) {
+  const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [headerSearchFocused, setHeaderSearchFocused] = useState(false);
@@ -215,9 +166,46 @@ export function AdminLayout({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const headerSearchRef = useRef<HTMLInputElement>(null);
 
+  const MENU_ITEMS: NavItem[] = [
+    { id: "overview", label: t.admin.nav.overview, icon: <IconHome className="h-[18px] w-[18px]" /> },
+    { id: "lessons", label: t.admin.nav.lessons, icon: <IconVideo className="h-[18px] w-[18px]" /> },
+    { id: "subjects", label: t.admin.nav.subjects, icon: <IconBook className="h-[18px] w-[18px]" /> },
+    {
+      id: "studentProgress",
+      label: t.admin.nav.progress,
+      icon: <IconChart className="h-[18px] w-[18px]" />,
+      badgeKey: "manualRequests",
+    },
+  ];
+
+  const MANAGEMENT_ITEMS: NavItem[] = [
+    {
+      id: "memberManagement",
+      label: t.admin.nav.students,
+      icon: <IconUsers className="h-[18px] w-[18px]" />,
+      badgeKey: "pendingStudents",
+    },
+    {
+      id: "memberMessaging",
+      label: t.admin.nav.messages,
+      icon: <IconBell className="h-[18px] w-[18px]" />,
+    },
+    { id: "profile", label: t.admin.nav.profile, icon: <IconUser className="h-[18px] w-[18px]" /> },
+  ];
+
+  const PANEL_TITLES: Record<AdminPanel, string> = {
+    overview: t.admin.nav.overview,
+    lessons: t.admin.nav.lessons,
+    subjects: t.admin.nav.subjects,
+    studentProgress: t.admin.nav.progress,
+    memberManagement: t.admin.nav.students,
+    memberMessaging: t.admin.nav.messages,
+    profile: t.admin.nav.profile,
+  };
+
   const badges = {
-    pendingDonations: pendingDonationCount,
-    pendingMembers: pendingMemberCount,
+    manualRequests: manualRequestCount,
+    pendingStudents: pendingStudentCount,
   };
 
   const firstName = adminName.split(" ")[0] || adminName;
@@ -250,17 +238,13 @@ export function AdminLayout({
 
   useEffect(() => {
     if (!searchOpen) return;
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSearchOpen(false);
       }
     };
-
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [searchOpen]);
 
   const selectPanel = (id: AdminPanel) => {
@@ -275,36 +259,29 @@ export function AdminLayout({
         className="flex shrink-0 items-center gap-3 px-4 py-1 transition hover:opacity-90"
         onClick={() => setMobileOpen(false)}
       >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-          <Image src="/logo.png" alt="" width={28} height={28} className="h-24 w-24 object-contain" />
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
+          <Image src="/sisterlearn-logo.png" alt="SisterLearn" width={28} height={28} className="h-7 w-7 object-contain" />
         </div>
         <div>
           <p className="font-[family-name:var(--font-display)] text-base font-bold leading-tight text-white">
-            WMAD DONATE
+            {t.brand.name}
           </p>
-          <p className="text-[11px] font-medium text-emerald-200/90">Admin Console</p>
+          <p className="text-[11px] font-medium text-brand-200/90">{t.brand.adminConsole}</p>
         </div>
       </Link>
 
       <div className="mt-8 min-h-0 flex-1 overflow-y-auto overscroll-y-contain [scrollbar-color:rgb(5_150_105/0.45)_transparent] [scrollbar-width:thin]">
         <div className="space-y-5 pb-8">
           <NavSection
-            title="Menu"
+            title="Video Learning"
             items={MENU_ITEMS}
             activePanel={activePanel}
             badges={badges}
             onSelect={selectPanel}
           />
           <NavSection
-            title="Reports"
-            items={REPORT_ITEMS}
-            activePanel={activePanel}
-            badges={badges}
-            onSelect={selectPanel}
-          />
-          <NavSection
-            title="Community"
-            items={COMMUNITY_ITEMS}
+            title="Administration"
+            items={MANAGEMENT_ITEMS}
             activePanel={activePanel}
             badges={badges}
             onSelect={selectPanel}
@@ -312,14 +289,8 @@ export function AdminLayout({
         </div>
       </div>
 
-      <div className="relative z-10 mt-auto shrink-0 space-y-2 px-4 pb-3 pt-3">
+      <div className="relative z-10 mt-auto shrink-0 space-y-2.5 px-4 pb-3 pt-3">
         <LogoutButton />
-        <Link
-          href="/"
-          className="flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          Back to site
-        </Link>
       </div>
     </div>
   );
@@ -336,7 +307,7 @@ export function AdminLayout({
       ) : null}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-full w-[250px] shrink-0 flex-col overflow-visible bg-emerald-900 py-6 pl-0 pr-0 shadow-2xl shadow-emerald-950/30 transition-transform duration-300 lg:static lg:z-auto lg:my-3 lg:ml-3 lg:h-[calc(100%-1.5rem)] lg:translate-x-0 lg:rounded-l-2xl lg:rounded-r-[1.75rem] lg:shadow-xl ${
+        className={`fixed inset-y-0 left-0 z-50 flex h-full w-[250px] shrink-0 flex-col overflow-visible bg-brand-900 py-6 pl-0 pr-0 shadow-2xl shadow-brand-950/30 transition-transform duration-300 lg:static lg:z-auto lg:my-3 lg:ml-3 lg:h-[calc(100%-1.5rem)] lg:translate-x-0 lg:rounded-l-2xl lg:rounded-r-[1.75rem] lg:shadow-xl ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -347,34 +318,30 @@ export function AdminLayout({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {/* Mobile app-bar */}
         <header className="relative z-30 shrink-0 lg:hidden">
-          <div className="bg-gradient-to-b from-emerald-900 to-emerald-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
-            <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-b from-brand-900 to-brandblue-800 px-4 pb-6 pt-[max(env(safe-area-inset-top),0.75rem)]">
+            <div className="flex items-center gap-2.5">
               <Link
-                href="/"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 backdrop-blur-sm"
+                href="/admin"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-0.5 shadow-md shadow-black/20 ring-1 ring-white/40"
               >
-                <Image src="/logo.png" alt="WMAD" width={24} height={24} className="h-6 w-6 object-contain" />
+                <Image src="/sisterlearn-logo.png" alt="SisterLearn" width={44} height={44} priority className="h-11 w-11 object-contain" />
               </Link>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-white">
-                  Hello, {firstName} 👋
-                </p>
-                <p className="truncate text-[11px] text-emerald-200/80">
-                  Admin Console
-                </p>
+                <p className="truncate text-xl font-bold leading-tight text-white">Hello, {firstName}</p>
+                <p className="truncate text-[11px] text-brand-200/80">{t.brand.adminConsole}</p>
               </div>
 
               <button
                 type="button"
                 className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm"
-                aria-label="Pending donations"
-                onClick={() => onPanelChange("pendingDonations")}
+                aria-label="Manual completion requests"
+                onClick={() => onPanelChange("studentProgress")}
               >
                 <IconBell className="h-5 w-5" />
-                {pendingDonationCount > 0 ? (
-                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-amber-950 ring-2 ring-emerald-900">
-                    {pendingDonationCount > 9 ? "9+" : pendingDonationCount}
+                {manualRequestCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-amber-950 ring-2 ring-brand-900">
+                    {manualRequestCount > 9 ? "9+" : manualRequestCount}
                   </span>
                 ) : null}
               </button>
@@ -382,12 +349,12 @@ export function AdminLayout({
               <button
                 type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white ring-2 ring-white/20"
+                className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-950 text-white ring-2 ring-white/20"
                 aria-label="My profile"
               >
                 {adminProfileImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={adminProfileImage} alt="" className="h-full w-full object-cover rounded-full" />
+                  <img src={adminProfileImage} alt="" className="h-full w-full rounded-full object-cover" />
                 ) : (
                   <IconUser className="h-5 w-5" />
                 )}
@@ -397,25 +364,17 @@ export function AdminLayout({
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="mt-3 flex h-11 w-full items-center gap-3 rounded-xl bg-white/10 px-4 text-left backdrop-blur-sm ring-1 ring-white/10"
+              className="mt-3 flex h-11 w-full items-center gap-3 rounded-xl bg-white/10 px-4 text-left ring-1 ring-white/10 backdrop-blur-sm"
             >
               <IconSearch className="h-4 w-4 shrink-0 text-white/60" />
               <span className="min-w-0 flex-1 truncate text-sm text-white/50">
-                Search members, donations…
+                Search lessons, subjects, students…
               </span>
             </button>
           </div>
 
-          <svg
-            className="block h-5 w-full text-[#eef1f6]"
-            viewBox="0 0 400 20"
-            preserveAspectRatio="none"
-            aria-hidden
-          >
-            <path
-              fill="currentColor"
-              d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z"
-            />
+          <svg className="block h-5 w-full text-[#eef1f6]" viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden>
+            <path fill="currentColor" d="M0 8 C100 20 300 0 400 12 L400 20 L0 20 Z" />
           </svg>
         </header>
 
@@ -424,17 +383,17 @@ export function AdminLayout({
           <div className="flex items-center gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,28rem)_auto] lg:items-center lg:gap-6">
             <div className="min-w-0">
               <h1 className="truncate font-[family-name:var(--font-display)] text-xl font-bold text-slate-800 sm:text-2xl">
-                Welcome to WMAD
+                SisterLearn Studio
               </h1>
               <p className="mt-0.5 truncate text-sm text-slate-500">
-                Hello, {firstName} · Admin overview
+                Hello, {firstName} · {t.brand.tagline}
               </p>
             </div>
 
             <div className="relative w-full">
               <div className="flex h-12 items-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200/70">
                 <label className="sr-only" htmlFor="admin-header-search">
-                  Search members and donations
+                  Search lessons and students
                 </label>
                 <input
                   ref={headerSearchRef}
@@ -446,12 +405,12 @@ export function AdminLayout({
                   onBlur={() => {
                     window.setTimeout(() => setHeaderSearchFocused(false), 150);
                   }}
-                  placeholder="Search members, emails, donations…"
+                  placeholder="Search lessons, subjects, students…"
                   className="h-full min-w-0 flex-1 bg-transparent px-5 text-sm text-slate-800 outline-none placeholder:text-slate-400"
                 />
                 <button
                   type="button"
-                  className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white transition hover:bg-emerald-700"
+                  className="mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700"
                   aria-label="Search"
                   onClick={() => headerSearchRef.current?.focus()}
                 >
@@ -468,7 +427,7 @@ export function AdminLayout({
                           <li key={result.key}>
                             <button
                               type="button"
-                              className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                              className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-50"
                               onMouseDown={(event) => event.preventDefault()}
                               onClick={() => {
                                 onSearchResultSelect(result);
@@ -491,34 +450,34 @@ export function AdminLayout({
             </div>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
               <button
                 type="button"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:text-emerald-700"
-                aria-label="Pending donations"
-                onClick={() => onPanelChange("pendingDonations")}
+                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm ring-1 ring-slate-200/80 transition hover:text-brand-700"
+                aria-label="Student manual completion requests"
+                onClick={() => onPanelChange("studentProgress")}
               >
                 <IconBell className="h-[18px] w-[18px]" />
-                {pendingDonationCount > 0 ? (
+                {manualRequestCount > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#eef1f6]">
-                    {pendingDonationCount > 99 ? "99+" : pendingDonationCount}
+                    {manualRequestCount > 99 ? "99+" : manualRequestCount}
                   </span>
                 ) : null}
               </button>
 
               <button
                 type="button"
-                onClick={() => onPanelChange("add")}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-md shadow-emerald-600/25 transition hover:bg-emerald-700"
-                aria-label="Add donation"
+                onClick={onCreateLessonShortcut}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand-600 px-4 text-xs font-semibold text-white shadow-md shadow-brand-600/25 transition hover:bg-brand-700"
               >
                 <IconPlus className="h-4 w-4" />
-                Add
+                New Lesson
               </button>
 
               <button
                 type="button"
                 onClick={() => onPanelChange("profile")}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-emerald-950 text-white shadow-md shadow-emerald-950/30 ring-2 ring-white transition hover:ring-emerald-200"
+                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-950 text-white shadow-md shadow-brand-950/30 ring-2 ring-white transition hover:ring-brand-200"
                 aria-label="My profile"
               >
                 {adminProfileImage ? (
@@ -536,20 +495,12 @@ export function AdminLayout({
           <div className="shrink-0 px-4 pb-2 sm:px-6 lg:px-8">
             <div className="space-y-2">
               {actionMessage && onDismissActionMessage ? (
-                <FlashBanner
-                  variant="success"
-                  onDismiss={onDismissActionMessage}
-                  className="rounded-2xl px-4 py-2.5"
-                >
+                <FlashBanner variant="success" onDismiss={onDismissActionMessage} className="rounded-2xl px-4 py-2.5">
                   {actionMessage}
                 </FlashBanner>
               ) : null}
               {actionError && onDismissActionError ? (
-                <FlashBanner
-                  variant="error"
-                  onDismiss={onDismissActionError}
-                  className="rounded-2xl px-4 py-2.5"
-                >
+                <FlashBanner variant="error" onDismiss={onDismissActionError} className="rounded-2xl px-4 py-2.5">
                   {actionError}
                 </FlashBanner>
               ) : null}
@@ -561,16 +512,14 @@ export function AdminLayout({
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-slate-900">
             {PANEL_TITLES[activePanel]}
           </h2>
-          {activePanel !== "add" ? (
-            <button
-              type="button"
-              onClick={() => onPanelChange("add")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
-            >
-              <IconPlus className="h-3.5 w-3.5" />
-              Add
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={onCreateLessonShortcut}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-xs font-bold text-white shadow-md shadow-brand-600/20 transition hover:bg-brand-700"
+          >
+            <IconPlus className="h-3.5 w-3.5" />
+            New Lesson
+          </button>
         </div>
 
         <main
@@ -584,39 +533,26 @@ export function AdminLayout({
       <MobileBottomNav
         hidden={mobileOpen}
         items={[
-          { id: "overview", label: "Overview", icon: <IconHome className="h-5 w-5" /> },
+          { id: "overview", label: t.admin.nav.overview, shortLabel: t.admin.tabs.overview, icon: <IconHome className="h-5 w-5" /> },
+          { id: "lessons", label: t.admin.nav.lessons, shortLabel: t.admin.tabs.lessons, icon: <IconVideo className="h-5 w-5" /> },
+          { id: "subjects", label: t.admin.nav.subjects, shortLabel: t.admin.tabs.subjects, icon: <IconBook className="h-5 w-5" /> },
           {
-            id: "pendingDonations",
-            label: "Pending",
-            icon: <IconBell className="h-5 w-5" />,
-            badge: pendingDonationCount,
+            id: "studentProgress",
+            label: t.admin.nav.progress, shortLabel: t.admin.tabs.progress,
+            icon: <IconChart className="h-5 w-5" />,
+            badge: manualRequestCount,
           },
-          { id: "donationManagement", label: "Donations", icon: <IconTable className="h-5 w-5" /> },
           {
             id: "memberManagement",
-            label: "Members",
+            label: t.admin.nav.students, shortLabel: t.admin.tabs.students,
             icon: <IconUsers className="h-5 w-5" />,
-            badge: pendingMemberCount,
-          },
-          {
-            id: "profile",
-            label: "Profile",
-            icon: adminProfileImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={adminProfileImage} alt="" className="h-5 w-5 rounded-full object-cover" />
-            ) : (
-              <IconUser className="h-5 w-5" />
-            ),
+            badge: pendingStudentCount,
           },
         ]}
         activeId={
-          activePanel === "recent" ||
-          activePanel === "monthly" ||
-          activePanel === "add"
-            ? "donationManagement"
-            : activePanel === "memberMessaging"
-              ? "memberManagement"
-              : activePanel
+          activePanel === "memberMessaging" || activePanel === "profile"
+            ? "memberManagement"
+            : activePanel
         }
         onSelect={(id) => {
           onPanelChange(id);
@@ -653,20 +589,16 @@ export function AdminLayout({
                 Close
               </button>
             </div>
-            <div className="px-4 pb-4">
-              <label className="sr-only" htmlFor="admin-search-input">
-                Search members and donations
-              </label>
+            <div className="px-4 pb-4 pt-3">
               <input
                 ref={searchInputRef}
-                id="admin-search-input"
                 type="search"
                 value={searchQuery}
                 onChange={(event) => onSearchQueryChange(event.target.value)}
-                placeholder="Search members, emails, donations…"
-                className="w-full rounded-full border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                placeholder="Search lessons, subjects, students…"
+                className="w-full rounded-full border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
               />
-              <div className="mt-3 min-h-0 max-h-64 overflow-y-auto">
+              <div className="mt-3 max-h-64 min-h-0 overflow-y-auto">
                 {searchQuery.trim() ? (
                   searchResults.length > 0 ? (
                     <ul className="space-y-1">
@@ -674,7 +606,7 @@ export function AdminLayout({
                         <li key={result.key}>
                           <button
                             type="button"
-                            className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-emerald-50"
+                            className="w-full rounded-xl px-3 py-2.5 text-left transition hover:bg-brand-50"
                             onClick={() => {
                               onSearchResultSelect(result);
                               setSearchOpen(false);
@@ -692,7 +624,7 @@ export function AdminLayout({
                   )
                 ) : (
                   <p className="px-2 py-3 text-sm text-slate-500">
-                    Type a name, email, amount, or status.
+                    Type a lesson title, subject, chapter, or student name.
                   </p>
                 )}
               </div>

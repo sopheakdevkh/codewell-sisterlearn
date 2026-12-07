@@ -27,68 +27,13 @@
   }
 }
 
-@keyframes auth-step-in {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 .auth-card-enter {
   animation: auth-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.auth-step-enter {
-  animation: auth-step-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes auth-donor-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.auth-donor-marquee {
-  animation: auth-donor-marquee 32s linear infinite;
-  will-change: transform;
-}
-
-.auth-donor-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Keep auth fields transparent even with browser autofill */
-.auth-underline-input,
-.auth-underline-input:focus,
-.auth-underline-input:hover {
-  background-color: transparent !important;
-}
-
-.auth-underline-input:-webkit-autofill,
-.auth-underline-input:-webkit-autofill:hover,
-.auth-underline-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #0f172a;
-  caret-color: #0f172a;
-  transition: background-color 99999s ease-in-out 0s;
-  box-shadow: 0 0 0 1000px transparent inset;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .auth-card-enter,
-  .auth-step-enter {
+  .auth-card-enter {
     animation: none !important;
-  }
-
-  .auth-donor-marquee {
-    animation: none !important;
-    transform: none !important;
   }
 }
 
@@ -103,13 +48,32 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-sans);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* SisterLearn brand palette, sampled from public/logo.png */
+  --color-brand-50: #f6f1fc;
+  --color-brand-100: #ece1f8;
+  --color-brand-200: #d9c4f1;
+  --color-brand-300: #bd9ae6;
+  --color-brand-400: #9e6dd7;
+  --color-brand-500: #8549c8;
+  --color-brand-600: #6c33b3; /* logo purple */
+  --color-brand-700: #5c2a9c;
+  --color-brand-800: #4f2187;
+  --color-brand-900: #471979; /* logo deep purple ("Sister") */
+  --color-brand-950: #2a0d4a;
+
+  --color-brandblue-500: #1f6fc0;
+  --color-brandblue-600: #0d5fae;
+  --color-brandblue-700: #014b94; /* logo blue ("Learn") */
+  --color-brandblue-800: #023d78;
+  --color-brandblue-900: #032f5c;
+
+  --color-gold-300: #fdd36b;
+  --color-gold-400: #fcb40a; /* logo gold swoosh */
+  --color-gold-500: #e39d00;
+
+  /* Page background shared by auth screens, dashboard and admin */
+  --color-canvas: #f4f0f9;
 }
 
 html {
@@ -117,7 +81,7 @@ html {
   max-width: 100%;
   overflow-x: hidden;
   overscroll-behavior-x: none;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-geist-sans), var(--font-battambang), sans-serif;
 }
 
 button,
@@ -135,16 +99,16 @@ body {
   overscroll-behavior-x: none;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-geist-sans), var(--font-battambang), sans-serif;
 }
 
-html[data-locale="km"][data-site="public"] {
+html[data-locale="km"] {
   --font-display: var(--font-battambang);
 }
 
-html[data-locale="km"][data-site="public"],
-html[data-locale="km"][data-site="public"] body {
-  font-family: var(--font-battambang), sans-serif;
+html[data-locale="km"],
+html[data-locale="km"] body {
+  font-family: var(--font-battambang), var(--font-geist-sans), sans-serif;
 }
 
 @keyframes admin-panel-in {
@@ -164,6 +128,28 @@ html[data-locale="km"][data-site="public"] body {
 
 @media (prefers-reduced-motion: reduce) {
   .admin-panel-in {
+    animation: none;
+  }
+}
+
+/* Global <Dropdown> panel */
+@keyframes dropdown-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.dropdown-panel-enter {
+  animation: dropdown-panel-in 140ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-panel-enter {
     animation: none;
   }
 }

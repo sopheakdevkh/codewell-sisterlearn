@@ -1,18 +1,17 @@
 import jwt from "jsonwebtoken";
 
-const SECRET = process.env.JWT_SECRET;
-
 export type AuthPayload = {
   id: number;
   role: "ADMIN" | "MEMBER";
 };
 
 function getSecret() {
-  if (!SECRET) {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
     throw new Error("JWT_SECRET is not configured.");
   }
 
-  return SECRET;
+  return secret;
 }
 
 export function signToken(user: AuthPayload) {

@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 
-const UPLOAD_FILENAME_PATTERN = /^\d+-[a-z0-9]+\.(jpe?g|png|webp|gif)$/i;
+const UPLOAD_FILENAME_PATTERN = /^\d+-[a-z0-9]+\.(jpe?g|png|webp|gif|pdf|docx?|pptx?|txt)$/i;
 
 export function isSafeUploadFilename(filename: string): boolean {
   return UPLOAD_FILENAME_PATTERN.test(filename);
@@ -16,7 +16,7 @@ export async function saveUploadedFile(
   filename: string,
   mimeType: string,
   data: Buffer,
-): Promise<{ url: string; filename: string }> {
+): Promise<{ url: string; filename: string; size: number }> {
   await prisma.uploadedFile.create({
     data: {
       filename,
@@ -26,7 +26,7 @@ export async function saveUploadedFile(
     },
   });
 
-  return { url: uploadPublicPath(filename), filename };
+  return { url: uploadPublicPath(filename), filename, size: data.byteLength };
 }
 
 export async function getUploadedFile(filename: string) {
@@ -64,7 +64,11 @@ export async function readLegacyUploadFile(filename: string): Promise<{
           ? "image/webp"
           : ext === "gif"
             ? "image/gif"
-            : "image/jpeg";
+            : ext === "pdf"
+              ? "application/pdf"
+              : ext === "txt"
+                ? "text/plain; charset=utf-8"
+                : "application/octet-stream";
     return { mimeType, data };
   } catch {
     return null;
